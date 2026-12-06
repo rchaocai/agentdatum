@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.pytest-*/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local runtime state — never commit credentials or session logs.
+model.local.json
+model.*.local.json
+var/
+sessions/
+runs/
+*.duckdb
+*.duckdb.wal
+
+# Frontend
+web-console/node_modules/
+web-console/dist/
+*.local
+
+# OS / editor
+.DS_Store
+
+# AI coding tool session notes (tool-generated, not project source)
+.workbuddy/
+.claude/

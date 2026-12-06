@@ -1,0 +1,165 @@
+# Dialect capability table for ch27. One row per target, one decision per
+# function. `export_only` targets are rendering destinations from ch19,
+# not live engines; every capability of such a row is `unverified`.
+schema_version: 1
+canonical_dialect: duckdb
+
+profiles:
+  duckdb:
+    name: duckdb
+    dialect: duckdb
+    quote_style: double_quote
+    limit_style: limit
+    type_map:
+      integer: BIGINT
+      decimal: "DECIMAL(38, 9)"
+      float: DOUBLE
+      varchar: VARCHAR
+      timestamp: TIMESTAMP
+      date: DATE
+      boolean: BOOLEAN
+    executable_functions:
+      - lower
+      - upper
+      - sum
+      - avg
+      - min
+      - max
+      - count
+      - round
+      - coalesce
+      - abs
+      - row_number
+      - strftime
+      - date_trunc
+    function_map:
+      lower:
+        strategy: passthrough
+        note: 同名同义，两库都不改写
+      upper:
+        strategy: passthrough
+        note: 同名同义
+      sum:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      avg:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      min:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      max:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      count:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      round:
+        strategy: passthrough
+        note: 同名同义；精度差异由判定器容忍口径处理
+      coalesce:
+        strategy: passthrough
+        note: 同名同义
+      abs:
+        strategy: passthrough
+        note: 同名同义
+      row_number:
+        strategy: passthrough
+        note: 窗口函数，互证题集 R03 形态
+      strftime:
+        strategy: passthrough
+        note: 规范拼写即 DuckDB 原生拼写 strftime(timestamp, format)
+      date_trunc:
+        strategy: passthrough
+        note: 规范拼写即 DuckDB 原生拼写 date_trunc(part, timestamp)
+    export_only: false
+    note: 主执行引擎；ch27 删除旧的直连后端后，由 connectors/factory.py 统一分派
+
+  sqlite:
+    name: sqlite
+    dialect: sqlite
+    quote_style: double_quote
+    limit_style: limit
+    type_map:
+      integer: INTEGER
+      decimal: REAL
+      float: REAL
+      varchar: TEXT
+      timestamp: TEXT
+      date: TEXT
+      boolean: INTEGER
+    executable_functions:
+      - lower
+      - upper
+      - sum
+      - avg
+      - min
+      - max
+      - count
+      - round
+      - coalesce
+      - abs
+      - row_number
+      - strftime
+    function_map:
+      lower:
+        strategy: passthrough
+        note: 同名同义，两库都不改写
+      upper:
+        strategy: passthrough
+        note: 同名同义
+      sum:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      avg:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      min:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      max:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      count:
+        strategy: passthrough
+        note: 聚合词表，两库语义一致
+      round:
+        strategy: passthrough
+        note: 同名同义；DECIMAL 到 REAL 的表示差由容忍口径处理
+      coalesce:
+        strategy: passthrough
+        note: 同名同义
+      abs:
+        strategy: passthrough
+        note: 同名同义
+      row_number:
+        strategy: passthrough
+        note: 窗口函数，互证题集 R03 形态
+      strftime:
+        strategy: rewrite
+        target: strftime
+        note: DuckDB 为 strftime(timestamp, format)，SQLite 为 strftime(format, timestamp)；方言写出器交换两个参数
+      date_trunc:
+        strategy: refuse
+        note: SQLite 没有时间戳截断函数；strftime 只能得到文本月份，类型与语义都会改变
+        hint: 改用规范 SQL 里的 strftime 表达月份，或把该口径交给 DuckDB 执行；不要接受转译器给出的 TIMESTAMP_TRUNC
+    export_only: false
+    note: 本章新接入的第二台可执行引擎，夹具导出为 SQLite 文件
+
+  clickhouse:
+    name: clickhouse
+    dialect: clickhouse
+    quote_style: double_quote
+    limit_style: limit
+    type_map:
+      integer: UNVERIFIED
+      decimal: UNVERIFIED
+      float: UNVERIFIED
+      varchar: UNVERIFIED
+      timestamp: UNVERIFIED
+      date: UNVERIFIED
+      boolean: UNVERIFIED
+    executable_functions: []
+    function_map: {}
+    export_only: true
+    note: ch19 的方言转译目标，只产出文本；本章没有连接器，所有能力未验证

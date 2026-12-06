@@ -1,0 +1,3 @@
+{"qid": "Q7", "question": "各城市的客单价是多少？", "intent": {"metrics": ["客单价"], "dimensions": ["customers.city"], "order_by": ["客单价 DESC"]}, "expected_path": ["orders", "customers"], "expected_hops": ["orders_to_customers"]}
+{"qid": "Q8", "question": "哪个商品类目的退款率最高？", "intent": {"metrics": ["退款率"], "dimensions": ["products.cat"], "order_by": ["退款率 DESC"], "limit": 1}, "expected_path": ["orders", "order_items", "products"], "expected_hops": ["order_items_to_orders", "order_items_to_products"]}
+{"qid": "Q14", "question": "每个月的活跃客户数走势如何？", "intent": {"metrics": ["活跃客户数"], "dimensions": ["orders.created_at"]}, "expected_path": ["orders"], "expected_hops": []}

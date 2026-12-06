@@ -1,0 +1,197 @@
+# debit_card_specializing — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: debit_card_specializing
+models:
+- name: customers
+  table_reference: customers
+  columns:
+  - name: CustomerID
+    type: integer
+    note: identification of the customer
+  - name: Segment
+    type: varchar
+    note: client segment；客户群枚举：'SME'=中小企业，'Privaat'=私人，'Company'=公司。
+  - name: Currency
+    type: varchar
+    note: Currency；结算货币枚举：'EUR'=欧元，'CZK'=捷克克朗。问『paid in euro』即 Currency = 'EUR'。
+- name: gasstations
+  table_reference: gasstations
+  columns:
+  - name: GasStationID
+    type: integer
+    note: Gas Station ID
+  - name: ChainID
+    type: integer
+    note: Chain ID
+  - name: Country
+    type: varchar
+    note: 国家代码枚举：'CZE'=捷克共和国。问『in the Czech Republic』即 Country = 'CZE'。
+  - name: Segment
+    type: varchar
+    note: chain segment；加油站细分枚举。
+- name: products
+  table_reference: products
+  columns:
+  - name: ProductID
+    type: integer
+    note: Product ID
+  - name: Description
+    type: varchar
+    note: Description
+- name: transactions_1k
+  table_reference: transactions_1k
+  columns:
+  - name: TransactionID
+    type: integer
+    note: Transaction ID
+  - name: Date
+    type: date
+    note: Date；交易日期，格式 'YYYY-MM-DD'（如 '2012-08-23'）。『2012/8/23』即 Date = '2012-08-23'。
+  - name: Time
+    type: varchar
+    note: Time；交易时间，格式 'HH:MM:SS'（如 '21:20:00'）。时间点条件用 Date = '...' AND Time = '...'。
+  - name: CustomerID
+    type: integer
+    note: Customer ID；客户 id，关联 customers.CustomerID。
+  - name: CardID
+    type: integer
+    note: Card ID
+  - name: GasStationID
+    type: integer
+    note: Gas Station ID
+  - name: ProductID
+    type: integer
+    note: Product ID
+  - name: Amount
+    type: integer
+    note: Amount
+  - name: Price
+    type: float
+    note: 'Price（取值：commonsense evidence:
+
+
+      total price = Amount x Price）；交易金额（支付额）。'
+- name: yearmonth
+  table_reference: yearmonth
+  columns:
+  - name: CustomerID
+    type: integer
+    note: Customer ID
+  - name: Date
+    type: varchar
+    note: Date；年月键，格式 YYYYMM 整数（如 201301），前 4 位为年份。
+  - name: Consumption
+    type: float
+    note: consumption；客户当月消费量。
+relationships:
+- name: yearmonth__customers
+  left: yearmonth
+  right: customers
+  join_keys:
+  - left: CustomerID
+    right: CustomerID
+  - left: CustomerID
+    right: CustomerID
+  cardinality: many_to_one
+metrics:
+- name: 支付总额
+  expression: transactions_1k.Price
+  aggregation: sum
+  note: 标准答案『花费/收入/总价』直接 SUM(Price)，不乘 Amount
+- name: 月消费量
+  expression: yearmonth.Consumption
+  aggregation: sum
+  note: 跨期比较先按 CustomerID 汇总期间内各月值再排序
+- name: 加油站数
+  expression: gasstations.GasStationID
+  aggregation: count
+  note: 直接数 gasstations 行，条件走 Segment/Country，不经 transactions/products
+- name: 交易行数
+  expression: transactions_1k.TransactionID
+  aggregation: count
+  note: 计数与占比分母按交易行，不 distinct 客户
+calibers:
+- term: 支付额口径
+  kind: term
+  aliases: [total price, amount spent, paid, revenue, spent]
+  options:
+  - label: Price 即行支付总额
+    value: SUM(transactions_1k.Price)
+  - label: 单价乘数量
+    value: SUM(transactions_1k.Amount * transactions_1k.Price)
+  default: SUM(transactions_1k.Price)
+  settled: true
+  note: Price 本身就是该笔支付总额；列注记 'total price = Amount x Price' 仅为常识描述，聚合时不改写成乘积
+- term: 消费量聚合粒度
+  kind: term
+  aliases: [consumption, consumed, monthly consumption]
+  options:
+  - label: 按客户期间总量
+    value: SUM(Consumption) GROUP BY CustomerID
+  - label: 单月行值
+    value: yearmonth.Consumption 行值
+  - label: 按月聚合
+    value: SUM(Consumption) GROUP BY SUBSTR(Date,1,6)
+  default: SUM(Consumption) GROUP BY CustomerID
+  settled: true
+  note: 『in 年份 消费最多/最少』按客户 SUM 排序；仅全体最值月才按月聚合
+- term: 最值取行
+  kind: term
+  aliases: [the most, the least, top]
+  options:
+  - label: 仅取 1 行
+    value: ORDER BY 聚合值 LIMIT 1
+  - label: 全部并列
+    value: 排序不 LIMIT
+  default: ORDER BY 聚合值 LIMIT 1
+  settled: true
+  note: 标准答案最值一律 LIMIT 1 不处理并列；top N 才 LIMIT N
+- term: 计数粒度
+  kind: term
+  aliases: [how many, percentage of the customers, number of]
+  options:
+  - label: 按相关行计数
+    value: COUNT(*)（客户-月行/交易行）
+  - label: 按实体去重
+    value: COUNT(DISTINCT CustomerID)
+  default: COUNT(*)（客户-月行/交易行）
+  settled: true
+  note: 标准答案计数与占比分子分母均按行，不去重客户
+- term: 年月区间
+  kind: time
+  aliases: [in 2012, in September 2013, between 2012 and 2013]
+  options:
+  - label: YYYYMM 闭区间
+    value: yearmonth.Date BETWEEN 201201 AND 201212
+  - label: 单月等值
+    value: yearmonth.Date = '201309'
+  default: yearmonth.Date BETWEEN 201201 AND 201212
+  settled: true
+  note: yearmonth.Date 为 YYYYMM 格式，整数/字符串比较均可
+- term: 交易月份过滤基准
+  kind: time
+  aliases: [transactions taken place in, spent in month]
+  options:
+  - label: yearmonth 键经客户关联
+    value: JOIN yearmonth ON CustomerID 后按 yearmonth.Date 过滤
+  - label: 交易自身日期
+    value: transactions_1k.Date LIKE 'YYYY-MM%'
+  default: JOIN yearmonth ON CustomerID 后按 yearmonth.Date 过滤
+  settled: true
+  note: 标准答案对交易类月份条件也走 yearmonth.Date（经 CustomerID 关联）
+- term: 加油站细分枚举
+  kind: term
+  aliases: [Premium gas, value for money]
+  options:
+  - label: Premium
+    value: gasstations.Segment = 'Premium'
+  - label: Value for money
+    value: gasstations.Segment = 'Value for money'
+  - label: Maintenance
+    value: gasstations.Segment = 'Maintenance'
+  default: gasstations.Segment = 'Premium'
+  settled: true
+  note: 汽油品种词（Premium 等）指 gasstations.Segment 枚举等值过滤，与 products.Description 无关

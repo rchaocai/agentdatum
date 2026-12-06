@@ -1,0 +1,592 @@
+# formula_1 — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: formula_1
+models:
+- name: circuits
+  table_reference: circuits
+  columns:
+  - name: circuitId
+    type: integer
+    note: unique identification number of the circuit
+  - name: circuitRef
+    type: varchar
+    note: circuit reference name
+  - name: name
+    type: varchar
+    note: full name of circuit；赛道名称。
+  - name: location
+    type: varchar
+    note: location of circuit；分站所在城市（如 'Shanghai'）。『race held in Shanghai』即 location = 'Shanghai'。
+  - name: country
+    type: varchar
+    note: country of circuit
+  - name: lat
+    type: float
+    note: latitude of location of circuit
+  - name: lng
+    type: float
+    note: "longitude of location of circuit（取值：commonsense evidence: \nLocation coordinates: (lat, lng)）"
+  - name: alt
+    type: integer
+    note: 取值：not useful
+  - name: url
+    type: varchar
+    note: url
+- name: constructorResults
+  table_reference: constructorResults
+  columns:
+  - name: constructorResultsId
+    type: integer
+    note: constructor Results Id
+  - name: raceId
+    type: integer
+    note: race id
+  - name: constructorId
+    type: integer
+    note: constructor id
+  - name: points
+    type: float
+    note: points
+  - name: status
+    type: varchar
+    note: status
+- name: constructorStandings
+  table_reference: constructorStandings
+  columns:
+  - name: constructorStandingsId
+    type: integer
+    note: unique identification of the constructor standing records
+  - name: raceId
+    type: integer
+    note: id number identifying which races
+  - name: constructorId
+    type: integer
+    note: id number identifying which id
+  - name: points
+    type: float
+    note: how many points acquired in each race
+  - name: position
+    type: integer
+    note: position or track of circuits
+  - name: positionText
+    type: varchar
+    note: 取值：same with position, not quite useful
+  - name: wins
+    type: integer
+    note: wins
+- name: constructors
+  table_reference: constructors
+  columns:
+  - name: constructorId
+    type: integer
+    note: the unique identification number identifying constructors
+  - name: constructorRef
+    type: varchar
+    note: Constructor Reference name
+  - name: name
+    type: varchar
+    note: full name of the constructor
+  - name: nationality
+    type: varchar
+    note: nationality of the constructor
+  - name: url
+    type: varchar
+    note: 'the introduction website of the constructor（取值：commonsense evidence: How to find out the detailed
+      introduction of the constructor: through its url）'
+- name: driverStandings
+  table_reference: driverStandings
+  columns:
+  - name: driverStandingsId
+    type: integer
+    note: the unique identification number identifying driver standing records
+  - name: raceId
+    type: integer
+    note: id number identifying which races
+  - name: driverId
+    type: integer
+    note: id number identifying which drivers
+  - name: points
+    type: float
+    note: how many points acquired in each race
+  - name: position
+    type: integer
+    note: position or track of circuits
+  - name: positionText
+    type: varchar
+    note: 取值：same with position, not quite useful
+  - name: wins
+    type: integer
+    note: wins
+- name: drivers
+  table_reference: drivers
+  columns:
+  - name: driverId
+    type: integer
+    note: the unique identification number identifying each driver
+  - name: driverRef
+    type: varchar
+    note: driver reference name
+  - name: number
+    type: integer
+    note: number
+  - name: code
+    type: varchar
+    note: abbreviated code for drivers（取值：if "null" or empty, it means it doesn't have code）
+  - name: forename
+    type: varchar
+    note: forename；车手名（first name）。全名 = forename 与 surname 拼接；『Bruno Senna』即 forename='Bruno' AND surname='Senna'。
+  - name: surname
+    type: varchar
+    note: surname；车手姓（last name）。
+  - name: dob
+    type: date
+    note: date of birth；出生日期，值越大越年轻。
+  - name: nationality
+    type: varchar
+    note: nationality of drivers；国籍枚举：'Japanese'/'Italian'/'British'/'German' 等，按问题原文拼写匹配。
+  - name: url
+    type: varchar
+    note: the introduction website of the drivers；车手相关网站。问『which website』即该列。
+- name: lapTimes
+  table_reference: lapTimes
+  columns:
+  - name: raceId
+    type: integer
+    note: the identification number identifying race
+  - name: driverId
+    type: integer
+    note: the identification number identifying each driver
+  - name: lap
+    type: integer
+    note: lap number
+  - name: position
+    type: integer
+    note: position or track of circuits
+  - name: time
+    type: varchar
+    note: lap time（取值：in minutes / seconds / ...）；单圈用时文本（'M:SS.mmm'）。
+  - name: milliseconds
+    type: integer
+    note: milliseconds；单圈用时（毫秒）。
+- name: pitStops
+  table_reference: pitStops
+  columns:
+  - name: raceId
+    type: integer
+    note: the identification number identifying race
+  - name: driverId
+    type: integer
+    note: the identification number identifying each driver
+  - name: stop
+    type: integer
+    note: stop number
+  - name: lap
+    type: integer
+    note: lap number
+  - name: time
+    type: varchar
+    note: time（取值：exact time）
+  - name: duration
+    type: varchar
+    note: duration time（取值：seconds/）
+  - name: milliseconds
+    type: integer
+    note: milliseconds
+- name: qualifying
+  table_reference: qualifying
+  columns:
+  - name: qualifyId
+    type: integer
+    note: "the unique identification number identifying qualifying（取值：How does F1 Sprint qualifying work?\
+      \ Sprint qualifying is essentially a short-form Grand Prix \x96 a race that is one-third the number\
+      \ of laps of the main event on Sunday. However, the drivers are battling for positions on the grid\
+      \ for the start of Sunday's race.）"
+  - name: raceId
+    type: integer
+    note: the identification number identifying each race；分站编号，关联 races.raceId。『race No. 354』即 raceId
+      = 354。
+  - name: driverId
+    type: integer
+    note: the identification number identifying each driver
+  - name: constructorId
+    type: integer
+    note: constructor Id
+  - name: number
+    type: integer
+    note: number
+  - name: position
+    type: integer
+    note: position or track of circuit
+  - name: q1
+    type: varchar
+    note: "time in qualifying 1（取值：in minutes / seconds / ... \ncommonsense evidence: \nQ1 lap times determine\
+      \ pole position and the order of the front 10 positions on the grid. The slowest driver in Q1 starts\
+      \ 10th, the next starts ninth and so on. \nAll 20 F1 drivers participate in the first period, called\
+      \ Q1, with each trying to set the fastest time possible. Those in the top 15 move on to the next\
+      \ period of qualifying, called Q2. The five slowest drivers are eliminated and will start the race\
+      \ in the last five positions on the grid.）；排位赛 Q1 计时，格式 'M:SS.mmm' 文本。"
+  - name: q2
+    type: varchar
+    note: "time in qualifying 2（取值：in minutes / seconds / ... \ncommonsense evidence: \nonly top 15 in\
+      \ the q1 has the record of q2 \nQ2 is slightly shorter but follows the same format. Drivers try\
+      \ to put down their best times to move on to Q1 as one of the 10 fastest cars. The five outside\
+      \ of the top 10 are eliminated and start the race from 11th to 15th based on their best lap time.）；排位赛\
+      \ Q2 计时，同 q1 格式。"
+  - name: q3
+    type: varchar
+    note: "time in qualifying 3（取值：in minutes / seconds / ... \ncommonsense evidence: \nonly top 10 in\
+      \ the q2 has the record of q3）；排位赛 Q3 计时，同 q1 格式。"
+- name: races
+  table_reference: races
+  columns:
+  - name: raceId
+    type: integer
+    note: the unique identification number identifying the race
+  - name: year
+    type: integer
+    note: year；分站年份。
+  - name: round
+    type: integer
+    note: round
+  - name: circuitId
+    type: integer
+    note: circuit Id
+  - name: name
+    type: varchar
+    note: name of the race；分站名称。
+  - name: date
+    type: date
+    note: duration time；分站日期。
+  - name: time
+    type: varchar
+    note: time of the location
+  - name: url
+    type: varchar
+    note: introduction of races
+- name: results
+  table_reference: results
+  columns:
+  - name: resultId
+    type: integer
+    note: the unique identification number identifying race result
+  - name: raceId
+    type: integer
+    note: the identification number identifying the race
+  - name: driverId
+    type: integer
+    note: the identification number identifying the driver
+  - name: constructorId
+    type: integer
+    note: the identification number identifying which constructors
+  - name: number
+    type: integer
+    note: number
+  - name: grid
+    type: integer
+    note: the number identifying the area where cars are set into a grid formation in order to start the
+      race.
+  - name: position
+    type: integer
+    note: The finishing position or track of circuits
+  - name: positionText
+    type: varchar
+    note: 取值：not quite useful
+  - name: positionOrder
+    type: integer
+    note: the finishing order of positions
+  - name: points
+    type: float
+    note: points
+  - name: laps
+    type: integer
+    note: lap number
+  - name: time
+    type: varchar
+    note: "finish time（取值：commonsense evidence: \n1. if the value exists, it means the driver finished\
+      \ the race. \n2. Only the time of the champion shows in the format of \"minutes: seconds.millionsecond\"\
+      , the time of the other drivers shows as \"seconds.millionsecond\" , which means their actual time\
+      \ is the time of the champion adding the value in this cell.）；完赛用时。NULL=未完赛（DNF）。『haven't finished\
+      \ the race』即 time IS NULL。"
+  - name: milliseconds
+    type: integer
+    note: the actual finishing time of drivers in milliseconds（取值：the actual finishing time of drivers）
+  - name: fastestLap
+    type: integer
+    note: fastest lap number
+  - name: rank
+    type: integer
+    note: starting rank positioned by fastest lap speed
+  - name: fastestLapTime
+    type: varchar
+    note: fastest Lap Time（取值：faster (smaller in the value) "fastestLapTime" leads to higher rank (smaller
+      is higher rank)）；正赛最快圈时间。
+  - name: fastestLapSpeed
+    type: varchar
+    note: fastest Lap Speed（取值：(km / h)）；正赛最快圈速度（km/h）。
+  - name: statusId
+    type: integer
+    note: status ID（取值：its category description appear in the table status）；完赛状态 id，关联 status.statusId。
+- name: seasons
+  table_reference: seasons
+  columns:
+  - name: year
+    type: integer
+    note: the unique identification number identifying the race
+  - name: url
+    type: varchar
+    note: website link of season race introduction
+- name: status
+  table_reference: status
+  columns:
+  - name: statusId
+    type: integer
+    note: the unique identification number identifying status
+  - name: status
+    type: varchar
+    note: full name of status
+relationships:
+- name: constructorResults__constructors
+  left: constructorResults
+  right: constructors
+  join_keys:
+  - left: constructorId
+    right: constructorId
+  cardinality: many_to_one
+- name: constructorResults__races
+  left: constructorResults
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: constructorStandings__constructors
+  left: constructorStandings
+  right: constructors
+  join_keys:
+  - left: constructorId
+    right: constructorId
+  cardinality: many_to_one
+- name: constructorStandings__races
+  left: constructorStandings
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: driverStandings__drivers
+  left: driverStandings
+  right: drivers
+  join_keys:
+  - left: driverId
+    right: driverId
+  cardinality: many_to_one
+- name: driverStandings__races
+  left: driverStandings
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: lapTimes__drivers
+  left: lapTimes
+  right: drivers
+  join_keys:
+  - left: driverId
+    right: driverId
+  cardinality: many_to_one
+- name: lapTimes__races
+  left: lapTimes
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: pitStops__drivers
+  left: pitStops
+  right: drivers
+  join_keys:
+  - left: driverId
+    right: driverId
+  cardinality: many_to_one
+- name: pitStops__races
+  left: pitStops
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: qualifying__constructors
+  left: qualifying
+  right: constructors
+  join_keys:
+  - left: constructorId
+    right: constructorId
+  cardinality: many_to_one
+- name: qualifying__drivers
+  left: qualifying
+  right: drivers
+  join_keys:
+  - left: driverId
+    right: driverId
+  cardinality: many_to_one
+- name: qualifying__races
+  left: qualifying
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+- name: races__circuits
+  left: races
+  right: circuits
+  join_keys:
+  - left: circuitId
+    right: circuitId
+  cardinality: many_to_one
+- name: races__seasons
+  left: races
+  right: seasons
+  join_keys:
+  - left: year
+    right: year
+  cardinality: many_to_one
+- name: results__status
+  left: results
+  right: status
+  join_keys:
+  - left: statusId
+    right: statusId
+  cardinality: many_to_one
+- name: results__constructors
+  left: results
+  right: constructors
+  join_keys:
+  - left: constructorId
+    right: constructorId
+  cardinality: many_to_one
+- name: results__drivers
+  left: results
+  right: drivers
+  join_keys:
+  - left: driverId
+    right: driverId
+  cardinality: many_to_one
+- name: results__races
+  left: results
+  right: races
+  join_keys:
+  - left: raceId
+    right: raceId
+  cardinality: many_to_one
+metrics:
+- name: 车手获胜次数
+  expression: driverStandings.wins
+  aggregation: sum
+  note: 『how many times won / most winning』用 wins 列，勿数 position=1
+- name: 车队累计积分
+  expression: constructorStandings.points
+  aggregation: max
+  note: 车队『highest / 0 points』默认取此列
+- name: 车队分站积分合计
+  expression: constructorResults.points
+  aggregation: sum
+  note: 跨站 scored points 用 SUM 此列，非 results.points
+- name: 参赛人次
+  expression: driverStandings.driverId
+  aggregation: count
+  note: 参赛人数=计行不去重
+calibers:
+- term: ranked N
+  kind: term
+  aliases: [ranked first, ranked 2nd, rank the highest, top 10 drivers]
+  options:
+  - label: 最快圈名次
+    value: results.rank = N
+  - label: 完赛名次
+    value: results.position / positionOrder = N
+  - label: 积分站位
+    value: driverStandings.position = N
+  default: results.rank = N
+  settled: true
+  note: 『ranked N』一律 results.rank（按最快圈速的名次）；『rank the highest』=返回全部
+    rank=1 行
+- term: 积分
+  kind: term
+  aliases: [points, highest point, 0 points]
+  options:
+  - label: standings 快照列
+    value: driverStandings / constructorStandings.points
+  - label: 跨站累计
+    value: SUM(constructorResults.points)
+  default: driverStandings / constructorStandings.points
+  settled: true
+  note: 平均/最高/0分/top-N 用 standings 快照列；仅跨站合计用 constructorResults
+- term: 获胜次数
+  kind: term
+  aliases: [won, most winning, total wins, victories]
+  options:
+  - label: wins 列
+    value: SUM / ORDER BY standings.wins
+  - label: 数冠军行
+    value: COUNT(results.position = 1)
+  default: SUM / ORDER BY standings.wins
+  settled: true
+  note: 『获胜』一律用 wins 列，不数单站冠军行
+- term: 计时比较
+  kind: time
+  aliases: [fastest lap time, finish time, lowest time]
+  options:
+  - label: 原始文本列
+    value: 直接对 time/q2/fastestLapTime/fastestLapSpeed 排序（ASC=最快）
+  - label: 毫秒列
+    value: 按 milliseconds 排序（仅输出用）
+  default: 直接对 time/q2/fastestLapTime/fastestLapSpeed 排序（ASC=最快）
+  settled: true
+  note: 标准答案直接对 varchar 计时列排序/AVG/SUBSTR 解析，不换 milliseconds、不自写解析
+- term: 口述计时匹配
+  kind: time
+  aliases: ['time as 0:01:40', finished in a time of]
+  options:
+  - label: 前缀 LIKE
+    value: "q2 LIKE '1:40%'（去前导 '0:' 取 M:SS 前缀）"
+  - label: 精确毫秒
+    value: q2 = '1:40.119'
+  default: "q2 LIKE '1:40%'（去前导 '0:' 取 M:SS 前缀）"
+  settled: true
+  note: 口述时间去前导 '0:' 取 M:SS 前缀匹配，不补毫秒
+- term: 百分比输出
+  kind: term
+  aliases: [percentage, rate, completion rate]
+  options:
+  - label: 乘100不舍入
+    value: 分子 * 100 / 全体行数
+  - label: 小数舍入
+    value: ROUND(比值, 2)
+  default: 分子 * 100 / 全体行数
+  settled: true
+  note: 输出百分数、不 ROUND，分母=全体相关行
+- term: 车手计数
+  kind: term
+  aliases: [how many drivers, drivers who did not finish]
+  options:
+  - label: 计行
+    value: COUNT(driverId) 逐行
+  - label: 去重
+    value: COUNT(DISTINCT driverId)
+  default: COUNT(driverId) 逐行
+  settled: true
+  note: 参赛→driverStandings 每车手一行；未完赛→results.time IS NULL 计行
+- term: 介绍网页
+  kind: term
+  aliases: [introduction, where can I find, more information]
+  options:
+  - label: 赛道表
+    value: circuits.url
+  - label: 分站表
+    value: races.url
+  default: circuits.url
+  settled: true
+  note: 分站『介绍/信息在哪』标准答案取 circuits.url

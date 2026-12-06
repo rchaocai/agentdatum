@@ -1,0 +1,43 @@
+# BIRD 评测的产品形态声明。
+#
+# bench 的语义臂不再自己拼 registry——它调用产品的装配入口
+# assemble_bundle，形态完全由本文件声明：工具面、系统提示、预算、
+# 治理边界。评测测到的就是这套配置装配出的 Agent，与客户部署
+# 走的是同一条装配路径（server.Rig.assemble → assemble_bundle）。
+#
+# 锚点纪律：SYSTEM_BODY 的三句行为锚点不可 suppress。机制步骤按工具面
+# 自动派生——semantic_query 不在工具面里，它的提示行不会出现。
+# rules 指向与该文件同级的规则 markdown，作为覆盖默认口径的项目规则
+# 注入；评测答案形态的唯一真源在 rules/minimal_projection.md。
+# 预算四项与 bench 的 Budget() 默认值一致；bench 会把两臂的
+# 预算对齐到同一组天花板，保证对比公平。
+
+schema_version: 2
+
+profiles:
+  bird_semantic:
+    name: bird_semantic
+    note: BIRD 评测语义形态；契约查询面，无 run_sql、无子 Agent、无外部 MCP
+    tools: [get_schema, semantic_sql_query]
+    system_prompt:
+      persona: ""
+      addenda: >-
+        探索在契约视图上执行，但最终 SQL 由 SQLite 评定：
+        避免使用 YEAR() 等非 SQLite 函数，用 substr / strftime 等兼容写法。
+      rules:
+        - rules/minimal_projection.md
+      suppress: []
+      output_intent: answer
+    manifest_subset:
+      all: true
+    budget_default:
+      max_turns: 8
+      max_tokens: 4000
+      max_tool_calls: 16
+      wall_clock_s: 60
+    governance:
+      subject: admin
+      approval_rules: []
+      refusal_rules: []
+      redaction_exits: []
+      allow_raw: false

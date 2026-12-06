@@ -1,0 +1,30 @@
+policies:
+- name: p_salary_table
+  kind: table
+  subject: '*'
+  model: hr_salary
+  note: 薪资表对默认主体全域不可见；显式声明使拒绝可解释
+- name: p_east_region
+  kind: row
+  subject: analyst_east
+  model: orders
+  predicate: customers.city = @city
+  note: 地区分析师只能看本地区客户关联的订单；谓词列需出现在连接路径上
+- name: p_guest_scope
+  kind: row
+  subject: guest
+  model: orders
+  predicate: orders.amt <= 10000
+  note: 访客只能看小额订单（金额单位为分）；不含主体属性，用于演示固定谓词
+- name: p_name_mask
+  kind: column
+  subject: analyst_east
+  column: customers.name
+  action: mask
+  note: 投影标签替换为常量；参与聚合或过滤时拒绝
+- name: p_name_deny
+  kind: column
+  subject: guest
+  column: customers.name
+  action: deny
+  note: 访客不可引用客户姓名

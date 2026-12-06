@@ -1,0 +1,124 @@
+/* One stylesheet for the console. System fonts, no webfont, no
+   framework: the console's dependencies end at its own origin. */
+
+:root {
+  --ink: #1a1f28;
+  --muted: #6b7280;
+  --line: #d7dbe2;
+  --paper: #ffffff;
+  --wash: #f5f6f8;
+  --ok: #1a7f4b;
+  --bad: #b3261e;
+  --warn: #9a6700;
+  --accent: #2447a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--wash);
+  font: 15px/1.55 -apple-system, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 20px;
+  height: 53px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+h1 span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: normal;
+}
+
+main {
+  padding: 18px 20px;
+}
+
+footer {
+  padding: 14px 20px 26px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+h3 {
+  font-size: 14px;
+  margin: 14px 0 6px;
+  color: var(--muted);
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--paper);
+  color: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+pre.out,
+pre.answer {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 10px;
+  overflow: auto;
+  font: 12.5px/1.5 ui-monospace, Menlo, monospace;
+  white-space: pre-wrap;
+  max-height: 460px;
+}
+
+code {
+  background: var(--paper);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.bad {
+  color: var(--bad);
+}

@@ -1,0 +1,115 @@
+{
+  "live": true,
+  "model": "glm-5.3",
+  "configs": [
+    "A_baseline",
+    "B_context",
+    "C_stack"
+  ],
+  "switches": {
+    "A_baseline": {
+      "context_policy": "full",
+      "planning_on": false,
+      "subagents_on": false,
+      "max_turns": 8,
+      "max_tokens": 80000,
+      "max_tool_calls": 16,
+      "wall_clock_s": 60.0
+    },
+    "B_context": {
+      "context_policy": "selective",
+      "planning_on": false,
+      "subagents_on": false,
+      "max_turns": 8,
+      "max_tokens": 80000,
+      "max_tool_calls": 16,
+      "wall_clock_s": 60.0
+    },
+    "C_stack": {
+      "context_policy": "selective",
+      "planning_on": true,
+      "subagents_on": true,
+      "max_turns": 8,
+      "max_tokens": 80000,
+      "max_tool_calls": 16,
+      "wall_clock_s": 60.0
+    }
+  },
+  "tasks": 6,
+  "repeats": 1,
+  "recorded_at": "2026-11-13T12:21:03.890253+00:00",
+  "rows": [
+    {
+      "config": "A_baseline",
+      "kind": "all",
+      "success": 0.5,
+      "pass_last": 0.5,
+      "tokens_mean": 3285.7,
+      "wall_p50_ms": 24856.0
+    },
+    {
+      "config": "A_baseline",
+      "kind": "single",
+      "success": 1.0,
+      "pass_last": 1.0,
+      "tokens_mean": 2163.0,
+      "wall_p50_ms": 20793.4
+    },
+    {
+      "config": "A_baseline",
+      "kind": "multi",
+      "success": 0.25,
+      "pass_last": 0.25,
+      "tokens_mean": 3847.0,
+      "wall_p50_ms": 24856.0
+    },
+    {
+      "config": "B_context",
+      "kind": "all",
+      "success": 0.6667,
+      "pass_last": 0.6667,
+      "tokens_mean": 2397.5,
+      "wall_p50_ms": 16139.5
+    },
+    {
+      "config": "B_context",
+      "kind": "single",
+      "success": 1.0,
+      "pass_last": 1.0,
+      "tokens_mean": 1485.5,
+      "wall_p50_ms": 10337.3
+    },
+    {
+      "config": "B_context",
+      "kind": "multi",
+      "success": 0.5,
+      "pass_last": 0.5,
+      "tokens_mean": 2853.5,
+      "wall_p50_ms": 19677.5
+    },
+    {
+      "config": "C_stack",
+      "kind": "all",
+      "success": 0.5,
+      "pass_last": 0.5,
+      "tokens_mean": 2780.0,
+      "wall_p50_ms": 17601.2
+    },
+    {
+      "config": "C_stack",
+      "kind": "single",
+      "success": 1.0,
+      "pass_last": 1.0,
+      "tokens_mean": 241.0,
+      "wall_p50_ms": 9659.5
+    },
+    {
+      "config": "C_stack",
+      "kind": "multi",
+      "success": 0.25,
+      "pass_last": 0.25,
+      "tokens_mean": 4049.5,
+      "wall_p50_ms": 26051.1
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+term: 头部用户
+kind: term
+aliases:
+- 头部客户
+- 高价值客户
+- top
+options:
+- label: 按销售额
+  value: 销售额
+  description: 成交总额（GMV），按 order_items.qty * unit_price 汇总，单位为元
+- label: 按订单数
+  value: 订单数
+  description: 订单笔数，按 orders.order_id 计数
+default: 订单数
+note: 契约里没有「头部用户」指标；两种读法都指向可独立聚合的已声明指标，必须问；答非所问时按订单数降级并标注假设

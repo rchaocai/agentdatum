@@ -1,0 +1,403 @@
+# thrombosis_prediction — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: thrombosis_prediction
+models:
+- name: Examination
+  table_reference: Examination
+  columns:
+  - name: ID
+    type: integer
+    note: identification of the patient
+  - name: Examination Date
+    type: date
+    note: Examination Date；检查日期，格式 'YYYY-MM-DD'。
+  - name: aCL IgG
+    type: float
+    note: anti-Cardiolipin antibody (IgG) concentration
+  - name: aCL IgM
+    type: float
+    note: anti-Cardiolipin antibody (IgM) concentration
+  - name: ANA
+    type: integer
+    note: anti-nucleus antibody concentration
+  - name: ANA Pattern
+    type: varchar
+    note: pattern observed in the sheet of ANA examination
+  - name: aCL IgA
+    type: integer
+    note: anti-Cardiolipin antibody (IgA) concentration
+  - name: Diagnosis
+    type: varchar
+    note: disease names；单次检查记录的诊断。病人级主诊断（含首次确诊时间）在
+      Patient.Diagnosis + Patient."First Date"，按病人归并时不要逐次检查替代。
+  - name: KCT
+    type: varchar
+    note: 'measure of degree of coagulation（取值：+: positive
+
+
+      -: negative）；凝血度测定（degree of coagulation）。''+''=阳性（positive）。'
+  - name: RVVT
+    type: varchar
+    note: 'measure of degree of coagulation（取值：+: positive
+
+
+      -: negative）'
+  - name: LAC
+    type: varchar
+    note: 'measure of degree of coagulation（取值：+: positive
+
+
+      -: negative）'
+  - name: Symptoms
+    type: varchar
+    note: other symptoms observed
+  - name: Thrombosis
+    type: integer
+    note: 'degree of thrombosis（取值：0: negative (no thrombosis)
+
+      1: positive (the most serious)
+
+      2: positive (severe)3: positive (mild)）'
+- name: Laboratory
+  table_reference: Laboratory
+  columns:
+  - name: ID
+    type: integer
+    note: identification of the patient；病人编号（同一病人多次化验多行）。
+  - name: Date
+    type: date
+    note: Date of the laboratory tests (YYMMDD)；化验日期，格式 'YYYY-MM-DD'。
+  - name: GOT
+    type: integer
+    note: 'AST glutamic oxaloacetic transaminase（取值：Commonsense evidence:
+
+
+      Normal range: N < 60）'
+  - name: GPT
+    type: integer
+    note: 'ALT glutamic pyruvic transaminase（取值：Commonsense evidence:
+
+
+      Normal range: N < 60）'
+  - name: LDH
+    type: integer
+    note: 'lactate dehydrogenase（取值：Commonsense evidence:
+
+
+      Normal range: N < 500）；乳酸脱氢酶。'
+  - name: ALP
+    type: integer
+    note: 'alkaliphophatase（取值：Commonsense evidence:
+
+
+      Normal range: N < 300）'
+  - name: TP
+    type: float
+    note: 'total protein（取值：Commonsense evidence:
+
+
+      Normal range: 6.0 < N < 8.5）'
+  - name: ALB
+    type: float
+    note: 'albumin（取值：Commonsense evidence:
+
+
+      Normal range: 3.5 < N < 5.5）'
+  - name: UA
+    type: float
+    note: 'uric acid（取值：Commonsense evidence:
+
+
+      Normal range: N > 8.0 (Male)N > 6.5 (Female)）；尿酸。'
+  - name: UN
+    type: integer
+    note: 'urea nitrogen（取值：Commonsense evidence:
+
+
+      Normal range: N < 30）'
+  - name: CRE
+    type: float
+    note: 'creatinine（取值：Commonsense evidence:
+
+
+      Normal range: N < 1.5）'
+  - name: T-BIL
+    type: float
+    note: 'total bilirubin（取值：Commonsense evidence:
+
+
+      Normal range: N < 2.0）'
+  - name: T-CHO
+    type: integer
+    note: 'total cholesterol（取值：Commonsense evidence:
+
+      Normal range: N < 250）；总胆固醇。'
+  - name: TG
+    type: integer
+    note: 'triglyceride（取值：Commonsense evidence:
+
+
+      Normal range: N < 200）'
+  - name: CPK
+    type: integer
+    note: 'creatinine phosphokinase（取值：Commonsense evidence:
+
+      Normal range: N < 250）'
+  - name: GLU
+    type: integer
+    note: 'blood glucose（取值：Commonsense evidence:
+
+      Normal range: N < 180）；血糖。'
+  - name: WBC
+    type: float
+    note: 'White blood cell（取值：Commonsense evidence:
+
+      Normal range: 3.5 < N < 9.0）；白细胞计数。'
+  - name: RBC
+    type: float
+    note: 'Red blood cell（取值：Commonsense evidence:
+
+
+      Normal range: 3.5 < N < 6.0）；红细胞计数。'
+  - name: HGB
+    type: float
+    note: 'Hemoglobin（取值：Commonsense evidence:
+
+
+      Normal range: 10 < N < 17）'
+  - name: HCT
+    type: float
+    note: 'Hematoclit（取值：Commonsense evidence:
+
+      Normal range: 29 < N < 52）'
+  - name: PLT
+    type: integer
+    note: 'platelet（取值：Commonsense evidence:
+
+
+      Normal range: 100 < N < 400）；血小板计数。'
+  - name: PT
+    type: float
+    note: 'prothrombin time（取值：Commonsense evidence:
+
+
+      Normal range: N < 14）'
+  - name: APTT
+    type: integer
+    note: 'activated partial prothrombin time（取值：Commonsense evidence:
+
+
+      Normal range: N < 45）'
+  - name: FG
+    type: float
+    note: 'fibrinogen（取值：Commonsense evidence:
+
+
+      Normal range: 150 < N < 450）；纤维蛋白原。'
+  - name: PIC
+    type: integer
+  - name: TAT
+    type: integer
+  - name: TAT2
+    type: integer
+  - name: U-PRO
+    type: varchar
+    note: 'proteinuria（取值：Commonsense evidence:
+
+
+      Normal range: 0 < N < 30）'
+  - name: IGG
+    type: integer
+    note: 'Ig G（取值：Commonsense evidence:
+
+
+      Normal range: 900 < N < 2000）；Ig G 免疫球蛋白。'
+  - name: IGA
+    type: integer
+    note: 'Ig A（取值：Commonsense evidence:
+
+
+      Normal range: 80 < N < 500）；Ig A 免疫球蛋白。'
+  - name: IGM
+    type: integer
+    note: 'Ig M（取值：Commonsense evidence:
+
+
+      Normal range: 40 < N < 400）'
+  - name: CRP
+    type: varchar
+    note: 'C-reactive protein（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-, or N < 1.0）'
+  - name: RA
+    type: varchar
+    note: 'Rhuematoid Factor（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）；类风湿因子（Rheumatoid Factor）枚举：''-''/''+-''/''+''。正常=RA IN (''-'',''+-'')。'
+  - name: RF
+    type: varchar
+    note: 'RAHA（取值：Commonsense evidence:
+
+
+      Normal range: N < 20）'
+  - name: C3
+    type: integer
+    note: 'complement 3（取值：Commonsense evidence:
+
+
+      Normal range: N > 35）'
+  - name: C4
+    type: integer
+    note: 'complement 4（取值：Commonsense evidence:
+
+
+      Normal range: N > 10）'
+  - name: RNP
+    type: varchar
+    note: 'anti-ribonuclear protein（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: SM
+    type: varchar
+    note: 'anti-SM（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: SC170
+    type: varchar
+    note: 'anti-scl70（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: SSA
+    type: varchar
+    note: 'anti-SSA（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: SSB
+    type: varchar
+    note: 'anti-SSB（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: CENTROMEA
+    type: varchar
+    note: 'anti-centromere（取值：Commonsense evidence:
+
+
+      Normal range: N= -, +-）'
+  - name: DNA
+    type: varchar
+    note: 'anti-DNA（取值：Commonsense evidence:
+
+
+      Normal range: N < 8）'
+  - name: DNA-II
+    type: integer
+    note: 'anti-DNA（取值：Commonsense evidence:
+
+
+      Normal range: N < 8）'
+- name: Patient
+  table_reference: Patient
+  columns:
+  - name: ID
+    type: integer
+    note: identification of the patient；病人编号。
+  - name: SEX
+    type: varchar
+    note: 'Sex（取值：F: female; M: male）；性别枚举：''F''=女性，''M''=男性。'
+  - name: Birthday
+    type: date
+    note: Birthday；出生日期。
+  - name: Description
+    type: date
+    note: 'the first date when a patient data was recorded（取值：null or empty: not recorded）'
+  - name: First Date
+    type: date
+    note: the date when a patient came to the hospital；首次就诊日期。『came to the hospital after 1990/1/1』即 "First
+      Date" >= '1990-01-01'。
+  - name: Admission
+    type: varchar
+    note: patient was admitted to the hospital (+) or followed at the outpatient clinic (-)；收治方式枚举：'+'=住院，'-'=门诊随访。『followed
+      at the outpatient clinic』即 Admission = '-'。
+  - name: Diagnosis
+    type: varchar
+    note: disease names；病人级主诊断，取值全大写（如 SLE、AORTITIS、SJS），
+      与单次检查的 Examination.Diagnosis 相区分。
+relationships:
+- name: Examination__Patient
+  left: Examination
+  right: Patient
+  join_keys:
+  - left: ID
+    right: ID
+  cardinality: many_to_one
+- name: Laboratory__Patient
+  left: Laboratory
+  right: Patient
+  join_keys:
+  - left: ID
+    right: ID
+  cardinality: many_to_one
+metrics:
+- name: 患者数
+  expression: "Patient.ID"
+  aggregation: count_distinct
+  allowed_dimensions: []
+  note: 统计口径：同一病人多次化验/检查产生多行，『how many patients』一律数人
+    （count_distinct），不是数化验行数
+calibers:
+- term: percentage 分母
+  kind: term
+  aliases: [percentage, percent, 比例, 占比]
+  options:
+  - label: 全体行
+    value: 分子 / 全体相关行 COUNT(*)
+  - label: 条件子集
+    value: 分子 / 满足条件的行数
+  default: 分子 / 全体相关行 COUNT(*)
+  settled: true
+  note: 『percentage of X』= 满足 X 的行 / 全体相关行，分母不含 X 条件
+- term: 年龄
+  kind: time
+  aliases: [age, how old, 年龄]
+  options:
+  - label: 年份差
+    value: STRFTIME('%Y', 事件日期) - STRFTIME('%Y', Birthday)
+  - label: 精确日龄
+    value: 按月日修正的完整年龄
+  default: STRFTIME('%Y', 事件日期) - STRFTIME('%Y', Birthday)
+  settled: true
+  note: 『at the time of X』的事件日期列按问题指定：化验→Laboratory.Date，
+    检查→Examination."Examination Date"，就诊→Patient."First Date"
+- term: 首次确诊时间
+  kind: time
+  aliases: [first diagnosed, first time, the first X patient]
+  options:
+  - label: 首次就诊日期
+    value: Patient."First Date"
+  - label: 首次检查日期
+    value: MIN(Examination."Examination Date")
+  default: Patient."First Date"
+  settled: true
+  note: 『the first X diagnosed patient』= 病人级 Diagnosis 精确匹配 +
+    First Date 升序取最早，不按逐次检查日期
+- term: 诊断匹配
+  kind: term
+  aliases: [diagnosed with, diagnosis, 诊断]
+  options:
+  - label: 精确等号
+    value: Diagnosis = 'X'（全大写枚举）
+  - label: LIKE 模糊
+    value: Diagnosis LIKE '%X%'
+  default: Diagnosis = 'X'（全大写枚举）
+  settled: true
+  note: Diagnosis 取值全大写规范枚举，不用 LIKE

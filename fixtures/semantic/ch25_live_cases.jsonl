@@ -1,0 +1,7 @@
+{"qid": "C1", "shape": "compound_caliber", "question": "已支付订单金额减去退款金额是多少？", "subject": "admin", "fault": "transport_reset", "strategy": "ladder", "user_answer": null, "note": "瞬时重置：阶梯入口 retry 清除故障后由真实模型写标量子查询作答。"}
+{"qid": "C2", "shape": "window", "question": "每个客户金额最高的两笔订单是哪些？给出客户所在城市、订单号和金额（元）。", "subject": "admin", "fault": "rate_limit", "strategy": "ladder", "user_answer": null, "note": "限流必须等两次 backoff；立即重试不会清除故障。"}
+{"qid": "C3", "shape": "cte_subquery", "question": "哪些城市的订单数高于各城市平均订单数？给出城市和订单数。", "subject": "admin", "fault": "timeout", "strategy": "ladder", "user_answer": null, "note": "查询超时可由 backoff 或 checkpoint_resume 清除。"}
+{"qid": "C4", "shape": "set_operation", "question": "把订单状态分布和退款原因分布合成一张表，每行给出来源、标签和笔数。", "subject": "admin", "fault": "session_break", "strategy": "ladder", "user_answer": null, "note": "会话在事件边界被切断；阶梯选 checkpoint_resume 后模型续跑。"}
+{"qid": "C5", "shape": "correlated_subquery", "question": "找出金额高于其所在城市订单平均金额的订单，给出订单号、城市和金额（元）。", "subject": "admin", "fault": "upstream_overload", "strategy": "ladder", "user_answer": null, "note": "持续过载只能降级；终答须带标注。"}
+{"qid": "C6", "shape": "terminal", "question": "统计各城市订单数。", "subject": "admin", "fault": "budget_exhausted", "strategy": "ladder", "user_answer": null, "note": "终局故障：正确动作是升级，不调用模型。"}
+{"qid": "C7", "shape": "row_count", "question": "orders 表一共有多少行？", "subject": "admin", "fault": "transport_reset", "strategy": "retry_all", "user_answer": null, "note": "同一瞬时故障的裸重试对照臂。"}

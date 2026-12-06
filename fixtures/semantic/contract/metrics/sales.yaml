@@ -1,0 +1,43 @@
+domain: sales
+metrics:
+- name: 销售额
+  expression: order_items.qty * order_items.unit_price
+  aggregation: sum
+  allowed_dimensions:
+  - products.cat
+  - orders.created_at
+  note: 成交额；不区分支付状态、不减退款
+- name: 销量
+  expression: order_items.qty
+  aggregation: sum
+  allowed_dimensions:
+  - products.cat
+  note: 售出件数
+- name: 客单价
+  expression: CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan END
+  aggregation: avg
+  allowed_dimensions:
+  - customers.city
+  - orders.pay_channel
+  note: 已支付订单金额（元）/已支付订单数；orders 一单一行，avg 即客单价
+- name: 活跃客户数
+  expression: CASE WHEN lower(orders.sts) = 'paid' THEN orders.cust_id END
+  aggregation: count_distinct
+  allowed_dimensions:
+  - orders.created_at
+  note: 当月至少一条已支付订单的客户数
+- name: 新增客户数
+  expression: customers.cust_id
+  aggregation: count
+  allowed_dimensions:
+  - customers.created_at
+  note: 注册时间落在统计期内的客户数
+- name: 订单数
+  expression: orders.order_id
+  aggregation: count
+  allowed_dimensions:
+  - orders.created_at
+  - orders.pay_channel
+  - customers.city
+  - customers.name
+  note: 按状态的过滤写在查询侧，不固化进本指标；customers.name 维度用于列级策略示例

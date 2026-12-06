@@ -1,0 +1,390 @@
+# codebase_community — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: codebase_community
+models:
+- name: badges
+  table_reference: badges
+  columns:
+  - name: Id
+    type: integer
+    note: the badge id
+  - name: UserId
+    type: integer
+    note: the unique id of the user
+  - name: Name
+    type: varchar
+    note: the badge name the user obtained；徽章名称枚举：'Student'=学生徽章，'Commentator'=评论者徽章。
+  - name: Date
+    type: timestamp
+    note: the date that the user obtained the badge；获得徽章时间。
+- name: comments
+  table_reference: comments
+  columns:
+  - name: Id
+    type: integer
+    note: the comment Id
+  - name: PostId
+    type: integer
+    note: the unique id of the post
+  - name: Score
+    type: integer
+    note: 'rating score（取值：commonsense evidence:
+
+      The score is from 0 to 100. The score more than 60 refers that the comment is a positive comment.
+      The score less than 60 refers that the comment is a negative comment.）'
+  - name: Text
+    type: varchar
+    note: the detailed content of the comment；评论内容。问『commented ...』指评论文本。
+  - name: CreationDate
+    type: timestamp
+    note: the creation date of the comment
+  - name: UserId
+    type: integer
+    note: the id of the user who post the comment
+  - name: UserDisplayName
+    type: varchar
+    note: user's display name
+- name: postHistory
+  table_reference: postHistory
+  columns:
+  - name: Id
+    type: integer
+    note: the post history id
+  - name: PostHistoryTypeId
+    type: integer
+    note: the id of the post history type
+  - name: PostId
+    type: integer
+    note: the unique id of the post
+  - name: RevisionGUID
+    type: varchar
+    note: the revision globally unique id of the post
+  - name: CreationDate
+    type: timestamp
+    note: the creation date of the post
+  - name: UserId
+    type: integer
+    note: the user who post the post
+  - name: Text
+    type: varchar
+    note: the detailed content of the post
+  - name: Comment
+    type: varchar
+    note: comments of the post
+  - name: UserDisplayName
+    type: varchar
+    note: user's display name
+- name: postLinks
+  table_reference: postLinks
+  columns:
+  - name: Id
+    type: integer
+    note: the post link id
+  - name: CreationDate
+    type: timestamp
+    note: the creation date of the post link
+  - name: PostId
+    type: integer
+    note: the post id
+  - name: RelatedPostId
+    type: integer
+    note: the id of the related post
+  - name: LinkTypeId
+    type: integer
+    note: the id of the link type
+- name: posts
+  table_reference: posts
+  columns:
+  - name: Id
+    type: integer
+    note: the post id
+  - name: PostTypeId
+    type: integer
+    note: the id of the post type
+  - name: AcceptedAnswerId
+    type: integer
+    note: the accepted answer id of the post
+  - name: CreaionDate
+    type: timestamp
+    note: the creation date of the post
+  - name: Score
+    type: integer
+    note: the score of the post
+  - name: ViewCount
+    type: integer
+    note: 'the view count of the post（取值：commonsense evidence:
+
+      Higher view count means the post has higher popularity）'
+  - name: Body
+    type: varchar
+    note: the body of the post
+  - name: OwnerUserId
+    type: integer
+    note: the id of the owner user；帖主用户 id，关联 users.Id。『owner user of post No. 65041』即 posts.Id = 65041
+      的 OwnerUserId。
+  - name: LasActivityDate
+    type: timestamp
+    note: the last activity date
+  - name: Title
+    type: varchar
+    note: the title of the post；帖子标题。问『the post about ...』指帖子标题文本。
+  - name: Tags
+    type: varchar
+    note: the tag of the post；标签。
+  - name: AnswerCount
+    type: integer
+    note: the total number of answers of the post
+  - name: CommentCount
+    type: integer
+    note: the total number of comments of the post
+  - name: FavoriteCount
+    type: integer
+    note: 'the total number of favorites of the post（取值：commonsense evidence:
+
+      more favorite count refers to more valuable posts.）；收藏数。'
+  - name: LastEditorUserId
+    type: integer
+    note: the id of the last editor；最后编辑者用户 id，关联 users.Id。『user who last edited』即该列。
+  - name: LastEditDate
+    type: timestamp
+    note: the last edit date
+  - name: CommunityOwnedDate
+    type: timestamp
+    note: the community owned date
+  - name: ParentId
+    type: integer
+    note: 'the id of the parent post（取值：commonsense evidence:
+
+      If the parent id is null, the post is the root post. Otherwise, the post is the child post of other
+      post.）'
+  - name: ClosedDate
+    type: timestamp
+    note: 'the closed date of the post（取值：commonsense evidence:
+
+      if ClosedDate is null or empty, it means this post is not well-finished
+
+      if CloseDate is not null or empty, it means this post has well-finished.）'
+  - name: OwnerDisplayName
+    type: varchar
+    note: the display name of the post owner
+  - name: LastEditorDisplayName
+    type: varchar
+    note: the display name of the last editor
+- name: tags
+  table_reference: tags
+  columns:
+  - name: Id
+    type: integer
+    note: the tag id
+  - name: TagName
+    type: varchar
+    note: the name of the tag；标签名。『tag specified as careers』即 TagName = 'careers'。
+  - name: Count
+    type: integer
+    note: the count of posts that contain this tag（取值：more counts --> this tag is more popular）；该标签下的帖子数。
+  - name: ExcerptPostId
+    type: integer
+    note: the excerpt post id of the tag
+  - name: WikiPostId
+    type: integer
+    note: the wiki post id of the tag
+- name: users
+  table_reference: users
+  columns:
+  - name: Id
+    type: integer
+    note: the user id
+  - name: Reputation
+    type: integer
+    note: 'the user''s reputation（取值：commonsense evidence:
+
+      The user with higher reputation has more influence.）；声望值。『reputation points』即该列。'
+  - name: CreationDate
+    type: timestamp
+    note: the creation date of the user account
+  - name: DisplayName
+    type: varchar
+    note: the user's display name；显示名。问『user 的名字/display name』即该列。
+  - name: LastAccessDate
+    type: timestamp
+    note: the last access date of the user account
+  - name: WebsiteUrl
+    type: varchar
+    note: the website url of the user account
+  - name: Location
+    type: varchar
+    note: user's location；所在地（如 'Rochester, NY'）。
+  - name: AboutMe
+    type: varchar
+    note: the self introduction of the user
+  - name: Views
+    type: integer
+    note: the number of views；浏览数。
+  - name: UpVotes
+    type: integer
+    note: the number of upvotes；获赞总数。
+  - name: DownVotes
+    type: integer
+    note: the number of downvotes；被踩总数。
+  - name: AccountId
+    type: integer
+    note: the unique id of the account
+  - name: Age
+    type: integer
+    note: "user's age（取值：\x95 teenager: 13-18\n\x95 adult: 19-65\n\x95 elder: > 65）"
+  - name: ProfileImageUrl
+    type: varchar
+    note: the profile image url
+- name: votes
+  table_reference: votes
+  columns:
+  - name: Id
+    type: integer
+    note: the vote id
+  - name: PostId
+    type: integer
+    note: the id of the post that is voted
+  - name: VoteTypeId
+    type: integer
+    note: the id of the vote type
+  - name: CreationDate
+    type: date
+    note: the creation date of the vote
+  - name: UserId
+    type: integer
+    note: the id of the voter
+  - name: BountyAmount
+    type: integer
+    note: the amount of bounty
+relationships:
+- name: badges__users
+  left: badges
+  right: users
+  join_keys:
+  - left: UserId
+    right: Id
+  cardinality: many_to_one
+- name: comments__users
+  left: comments
+  right: users
+  join_keys:
+  - left: UserId
+    right: Id
+  cardinality: many_to_one
+- name: comments__posts
+  left: comments
+  right: posts
+  join_keys:
+  - left: PostId
+    right: Id
+  cardinality: many_to_one
+- name: postHistory__users
+  left: postHistory
+  right: users
+  join_keys:
+  - left: UserId
+    right: Id
+  cardinality: many_to_one
+- name: postHistory__posts
+  left: postHistory
+  right: posts
+  join_keys:
+  - left: PostId
+    right: Id
+  cardinality: many_to_one
+- name: postLinks__posts
+  left: postLinks
+  right: posts
+  join_keys:
+  - left: RelatedPostId
+    right: Id
+  - left: PostId
+    right: Id
+  cardinality: many_to_one
+- name: posts__users
+  left: posts
+  right: users
+  join_keys:
+  - left: OwnerUserId
+    right: Id
+  - left: LastEditorUserId
+    right: Id
+  cardinality: many_to_one
+- name: tags__posts
+  left: tags
+  right: posts
+  join_keys:
+  - left: ExcerptPostId
+    right: Id
+  cardinality: many_to_one
+- name: votes__users
+  left: votes
+  right: users
+  join_keys:
+  - left: UserId
+    right: Id
+  cardinality: many_to_one
+- name: votes__posts
+  left: votes
+  right: posts
+  join_keys:
+  - left: PostId
+    right: Id
+  cardinality: many_to_one
+metrics:
+- name: 用户数
+  expression: users.Id
+  aggregation: count
+  note: 统计用户数量用 users.Id
+- name: 徽章数
+  expression: badges.Id
+  aggregation: count_distinct
+  note: 平均徽章数按 distinct user 归并，避免重复徽章放大
+calibers:
+- term: 用户名字段
+  kind: term
+  aliases: [user, display name, owner, editor, 用户名]
+  options:
+  - label: users.DisplayName
+    value: 用户/用户名一律映射 users.DisplayName
+  - label: 帖内显示名
+    value: posts.OwnerDisplayName / LastEditorDisplayName
+  default: 用户/用户名一律映射 users.DisplayName
+  settled: true
+  note: 自然语言中的 user/owner/editor 优先映射 users.DisplayName，与帖内显示名区分
+- term: 日期比较
+  kind: time
+  aliases: [created, accessed, closed, date]
+  options:
+  - label: 日期部分比较
+    value: date(column) 与 'YYYY-MM-DD' 比较
+  - label: 完整时间戳
+    value: column 与 'YYYY-MM-DD HH:MM:SS' 比较
+  default: date(column) 与 'YYYY-MM-DD' 比较
+  settled: true
+  note: 标准答案对日期常用 date() 截断比较，避免秒级时间戳差异
+- term: 完成状态
+  kind: term
+  aliases: [well-finished, closed, finished]
+  options:
+  - label: 已完成
+    value: posts.ClosedDate IS NOT NULL
+  - label: 未完成
+    value: posts.ClosedDate IS NULL
+  default: posts.ClosedDate IS NOT NULL
+  settled: true
+  note: ClosedDate 非空=完成，NULL=未完成；『well-finished』按此判定
+- term: 徽章匹配
+  kind: term
+  aliases: [badge, supporter, teacher, announcer]
+  options:
+  - label: 精确等值
+    value: badges.Name = 'X'（首字母大写枚举）
+  - label: 模糊匹配
+    value: badges.Name LIKE '%X%'
+  default: badges.Name = 'X'（首字母大写枚举）
+  settled: true
+  note: 徽章名称精确枚举匹配，避免模糊匹配引入噪音

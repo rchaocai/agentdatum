@@ -1,0 +1,565 @@
+# california_schools — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: california_schools
+models:
+- name: frpm
+  table_reference: frpm
+  columns:
+  - name: CDSCode
+    type: varchar
+    note: CDSCode
+  - name: Academic Year
+    type: varchar
+    note: Academic Year
+  - name: County Code
+    type: varchar
+    note: County Code
+  - name: District Code
+    type: integer
+    note: District Code
+  - name: School Code
+    type: varchar
+    note: School Code
+  - name: County Name
+    type: varchar
+    note: County Code
+  - name: District Name
+    type: varchar
+    note: District Name
+  - name: School Name
+    type: varchar
+    note: School Name；学校名称。
+  - name: District Type
+    type: varchar
+    note: District Type
+  - name: School Type
+    type: varchar
+    note: School Type
+  - name: Educational Option Type
+    type: varchar
+    note: Educational Option Type；办学类型枚举。
+  - name: NSLP Provision Status
+    type: varchar
+    note: NSLP Provision Status
+  - name: Charter School (Y/N)
+    type: integer
+    note: 'Charter School (Y/N)（取值：0: N;
+
+      1: Y）；枚举：1=特许学校（charter school），0=非特许。问『chartered/charter school』即该列 = 1。'
+  - name: Charter School Number
+    type: varchar
+    note: Charter School Number
+  - name: Charter Funding Type
+    type: varchar
+    note: Charter Funding Type
+  - name: IRC
+    type: integer
+    note: 取值：Not useful
+  - name: Low Grade
+    type: varchar
+    note: Low Grade
+  - name: High Grade
+    type: varchar
+    note: High Grade
+  - name: Enrollment (K-12)
+    type: float
+    note: 'Enrollment (K-12)（取值：commonsense evidence:
+
+
+      K-12: 1st grade - 12nd grade）；K-12 口径在校生人数（1-12 年级 enrolled，grades 1 through 12）。'
+  - name: Free Meal Count (K-12)
+    type: float
+    note: 'Free Meal Count (K-12)（取值：commonsense evidence:
+
+
+      eligible free rate = Free Meal Count / Enrollment）'
+  - name: Percent (%) Eligible Free (K-12)
+    type: float
+  - name: FRPM Count (K-12)
+    type: float
+    note: 'Free or Reduced Price Meal Count (K-12)（取值：commonsense evidence:
+
+
+      eligible FRPM rate = FRPM / Enrollment）；K-12 口径符合免费/减价餐资格的学生数。'
+  - name: Percent (%) Eligible FRPM (K-12)
+    type: float
+  - name: Enrollment (Ages 5-17)
+    type: float
+    note: Enrollment (Ages 5-17)；5-17 岁人口口径入学人数。与 K-12 口径不同，按问题措辞选列：『students enrolled in grades 1 through
+      12』用 K-12 列。
+  - name: Free Meal Count (Ages 5-17)
+    type: float
+    note: 'Free Meal Count (Ages 5-17)（取值：commonsense evidence:
+
+
+      eligible free rate = Free Meal Count / Enrollment）'
+  - name: Percent (%) Eligible Free (Ages 5-17)
+    type: float
+  - name: FRPM Count (Ages 5-17)
+    type: float
+  - name: Percent (%) Eligible FRPM (Ages 5-17)
+    type: float
+  - name: 2013-14 CALPADS Fall 1 Certification Status
+    type: integer
+    note: 2013-14 CALPADS Fall 1 Certification Status
+- name: satscores
+  table_reference: satscores
+  columns:
+  - name: cds
+    type: varchar
+    note: California Department Schools；学校 CDS 编码，关联 schools.CDSCode。
+  - name: rtype
+    type: varchar
+    note: rtype（取值：unuseful）
+  - name: sname
+    type: varchar
+    note: school name
+  - name: dname
+    type: varchar
+    note: district segment
+  - name: cname
+    type: varchar
+    note: county name
+  - name: enroll12
+    type: integer
+    note: enrollment (1st-12nd grade)；12 年级在校生数。
+  - name: NumTstTakr
+    type: integer
+    note: Number of Test Takers in this school（取值：number of test takers in each school）
+  - name: AvgScrRead
+    type: integer
+    note: average scores in Reading；SAT 阅读平均分。
+  - name: AvgScrMath
+    type: integer
+    note: average scores in Math
+  - name: AvgScrWrite
+    type: integer
+    note: average scores in writing
+  - name: NumGE1500
+    type: integer
+    note: 'Number of Test Takers Whose Total SAT Scores Are Greater or Equal to 1500（取值：Number of Test
+      Takers Whose Total SAT Scores Are Greater or Equal to 1500
+
+
+      commonsense evidence:
+
+
+      Excellence Rate = NumGE1500 / NumTstTakr）'
+- name: schools
+  table_reference: schools
+  columns:
+  - name: CDSCode
+    type: varchar
+    note: CDSCode
+  - name: NCESDist
+    type: varchar
+    note: This field represents the 7-digit National Center for Educational Statistics (NCES) school district
+      identification number. The first 2 digits identify the state and the last 5 digits identify the
+      school district. Combined, they make a unique 7-digit ID for each school district.
+  - name: NCESSchool
+    type: varchar
+    note: This field represents the 5-digit NCES school identification number. The NCESSchool combined
+      with the NCESDist form a unique 12-digit ID for each school.；NCES 学校标识号。问『NCES school identification
+      number』即该列。
+  - name: StatusType
+    type: varchar
+    note: 'This field identifies the status of the district.（取值：Definitions of the valid status types
+      are listed below:
+
+      ·       Active: The district is in operation and providing instructional services.
+
+      ·       Closed: The district is not in operation and no longer providing instructional services.
+
+      ·       Merged: The district has combined with another district or districts.
+
+      ·       Pending: The district has not opened for operation and instructional services yet, but plans
+      to open within the next 9–12 months.）'
+  - name: County
+    type: varchar
+    note: County name
+  - name: District
+    type: varchar
+    note: District
+  - name: School
+    type: varchar
+    note: School
+  - name: Street
+    type: varchar
+    note: Street
+  - name: StreetAbr
+    type: varchar
+    note: 'The abbreviated street address of the school, district, or administrative authority’s physical
+      location.（取值：The abbreviated street address of the school, district, or administrative authority’s
+      physical location. Note: Some records (primarily records of closed or retired schools) may not have
+      data in this field.）'
+  - name: City
+    type: varchar
+    note: City
+  - name: Zip
+    type: varchar
+    note: Zip
+  - name: State
+    type: varchar
+    note: State
+  - name: MailStreet
+    type: varchar
+    note: 'MailStreet（取值：The unabbreviated mailing address of the school, district, or administrative
+      authority. Note: 1) Some entities (primarily closed or retired schools) may not have data in this
+      field; 2) Many active entities have not provided a mailing street address. For your convenience
+      we have filled the unpopulated MailStreet cells with Street data.）；学校邮寄地址（街道）。问『邮寄地址』用 MailStreet/.MailCity/MailZip
+      组合。'
+  - name: MailStrAbr
+    type: varchar
+    note: '取值：the abbreviated mailing street address of the school, district, or administrative authority.Note:
+      Many active entities have not provided a mailing street address. For your convenience we have filled
+      the unpopulated MailStrAbr cells with StreetAbr data.'
+  - name: MailCity
+    type: varchar
+    note: '取值：The city associated with the mailing address of the school, district, or administrative
+      authority. Note: Many entities have not provided a mailing address city. For your convenience we
+      have filled the unpopulated MailCity cells with City data.'
+  - name: MailZip
+    type: varchar
+    note: '取值：The zip code associated with the mailing address of the school, district, or administrative
+      authority. Note: Many entities have not provided a mailing address zip code. For your convenience
+      we have filled the unpopulated MailZip cells with Zip data.'
+  - name: MailState
+    type: varchar
+    note: 取值：The state within the mailing address. For your convenience we have filled the unpopulated
+      MailState cells with State data.
+  - name: Phone
+    type: varchar
+    note: Phone
+  - name: Ext
+    type: varchar
+    note: The phone number extension of the school, district, or administrative authority.
+  - name: Website
+    type: varchar
+    note: The website address of the school, district, or administrative authority.
+  - name: OpenDate
+    type: date
+    note: The date the school opened.；建校/开办日期。『opened after 2000/1/1』即 OpenDate > '2000-01-01'。
+  - name: ClosedDate
+    type: date
+    note: The date the school closed.
+  - name: Charter
+    type: integer
+    note: 'This field identifies a charter school.（取值：The field is coded as follows:
+
+
+      ·       1 = The school is a charter
+
+
+      ·       0 = The school is not a charter）；学校层面特许标志（Y/N）。'
+  - name: CharterNum
+    type: varchar
+    note: The charter school number,（取值：4-digit number assigned to a charter school.）
+  - name: FundingType
+    type: varchar
+    note: 'Indicates the charter school funding type（取值：Values are as follows:
+
+
+      ·       Not in CS (California School) funding model
+
+
+      ·       Locally funded
+
+
+      ·       Directly funded）'
+  - name: DOC
+    type: varchar
+    note: 'District Ownership Code（取值：The District Ownership Code (DOC) is the numeric code used to identify
+      the category of the Administrative Authority.
+
+      •       00 - County Office of Education
+
+      •       02 – State Board of Education
+
+      •       03 – Statewide Benefit Charter
+
+      •       31 – State Special Schools
+
+      •       34 – Non-school Location*
+
+      •       52 – Elementary School District
+
+      •       54 – Unified School District
+
+      •       56 – High School District
+
+      •       98 – Regional Occupational Center/Program (ROC/P)
+
+      commonsense evidence:
+
+      *Only the California Education Authority has been included in the non-school location category.）'
+  - name: DOCType
+    type: varchar
+    note: The District Ownership Code Type is the text description of the DOC category.（取值：(See text values
+      in DOC field description above)）
+  - name: SOC
+    type: varchar
+    note: "The School Ownership Code is a numeric code used to identify the type of school.（取值：•     \
+      \ 08 - Preschool      \n•       09 – Special Education Schools (Public)\n•      11 – Youth Authority\
+      \ Facilities (CEA)\n•       13 – Opportunity Schools\n•       14 – Juvenile Court Schools\n•   \
+      \    15 – Other County or District Programs\n•       31 – State Special Schools\n•       60 – Elementary\
+      \ School (Public)\n•       61 – Elementary School in 1 School District (Public)\n•       62 – Intermediate/Middle\
+      \ Schools (Public)\n•       63 – Alternative Schools of Choice\n•       64 – Junior High Schools\
+      \ (Public)\n•       65 – K-12 Schools (Public)\n•       66 – High Schools (Public)\n•       67 –\
+      \ High Schools in 1 School District (Public)\n•       68 – Continuation High Schools\n•       69\
+      \ – District Community Day Schools\n•       70 – Adult Education Centers\n•       98 – Regional\
+      \ Occupational Center/Program (ROC/P)）"
+  - name: SOCType
+    type: varchar
+    note: The School Ownership Code Type is the text description of the type of school.
+  - name: EdOpsCode
+    type: varchar
+    note: 'The Education Option Code is a short text description of the type of education offered.（取值：•      ALTSOC
+      – Alternative School of Choice
+
+      •      COMM – County Community School
+
+      •       COMMDAY – Community Day School
+
+      •       CON – Continuation School
+
+      •       JUV – Juvenile Court School
+
+      •       OPP – Opportunity School
+
+      •       YTH – Youth Authority School
+
+      •       SSS – State Special School
+
+      •       SPEC – Special Education School
+
+      •       TRAD – Traditional
+
+      •       ROP – Regional Occupational Program
+
+      •       HOMHOS – Home and Hospital
+
+      •       SPECON – District Consortia Special Education School）'
+  - name: EdOpsName
+    type: varchar
+    note: Educational Option Name（取值：The Educational Option Name is the long text description of the type
+      of education being offered.）
+  - name: EILCode
+    type: varchar
+    note: 'The Educational Instruction Level Code is a short text description of the institution''s type
+      relative to the grade range served.（取值：•       A – Adult
+
+      •       ELEM – Elementary
+
+      •       ELEMHIGH – Elementary-High Combination
+
+      •       HS – High School
+
+      •       INTMIDJR – Intermediate/Middle/Junior High
+
+      •       PS – Preschool
+
+      •       UG – Ungraded）'
+  - name: EILName
+    type: varchar
+    note: The Educational Instruction Level Name is the long text description of the institution’s type
+      relative to the grade range served.
+  - name: GSoffered
+    type: varchar
+    note: 'The grade span offered is the lowest grade and the highest grade offered or supported by the
+      school, district, or administrative authority. This field might differ from the grade span served
+      as reported in the most recent certified California Longitudinal Pupil Achievement (CALPADS) Fall
+      1 data collection.（取值：For example XYZ School might display the following data:
+
+
+      GSoffered = P–Adult
+
+
+      GSserved = K–12）'
+  - name: GSserved
+    type: varchar
+    note: 'It is the lowest grade and the highest grade of student enrollment as reported in the most
+      recent certified CALPADS Fall 1 data collection. Only K–12 enrollment is reported through CALPADS.
+      This field may differ from the grade span offered.（取值：commonsense evidence:
+
+
+      1.     Only K–12 enrollment is reported through CALPADS
+
+
+      2.     Note: Special programs at independent study, alternative education, and special education
+      schools will often exceed the typical grade span for schools of that type）'
+  - name: Virtual
+    type: varchar
+    note: 'This field identifies the type of virtual instruction offered by the school. Virtual instruction
+      is instruction in which students and teachers are separated by time and/or location, and interaction
+      occurs via computers and/or telecommunications technologies.（取值：The field is coded as follows:
+
+
+      ·       F = Exclusively Virtual – The school has no physical building where students meet with each
+      other or with teachers, all instruction is virtual.
+
+
+      ·       V = Primarily Virtual – The school focuses on a systematic program of virtual instruction
+      but includes some physical meetings among students or with teachers.
+
+
+      ·       C = Primarily Classroom – The school offers virtual courses but virtual instruction is not
+      the primary means of instruction.
+
+
+      ·       N = Not Virtual – The school does not offer any virtual instruction.
+
+
+      ·       P = Partial Virtual – The school offers some, but not all, instruction through virtual instruction.
+      Note: This value was retired and replaced with the Primarily Virtual and Primarily Classroom values
+      beginning with the 2016–17 school year.）'
+  - name: Magnet
+    type: integer
+    note: 'This field identifies whether a school is a magnet school and/or provides a magnet program.（取值：The
+      field is coded as follows:
+
+
+      ·       1 = Magnet - The school is a magnet school and/or offers a magnet program.
+
+
+      ·       0 = Not Magnet - The school is not a magnet school and/or does not offer a magnet program.
+
+
+      commonsense evidence:
+
+
+      Note: Preschools and adult education centers do not contain a magnet school indicator.）'
+  - name: Latitude
+    type: float
+    note: The angular distance (expressed in degrees) between the location of the school, district, or
+      administrative authority and the equator measured north to south.
+  - name: Longitude
+    type: float
+    note: The angular distance (expressed in degrees) between the location of the school, district, or
+      administrative authority and the prime meridian (Greenwich, England) measured from west to east.
+  - name: AdmFName1
+    type: varchar
+    note: 'administrator''s first name（取值：The superintendent’s or principal’s first name.
+
+
+      commonsense evidence:
+
+
+      Only active and pending districts and schools will display administrator information, if applicable.）'
+  - name: AdmLName1
+    type: varchar
+    note: 'administrator''s last name（取值：The superintendent’s or principal’s last name.
+
+
+      commonsense evidence:
+
+      Only active and pending districts and schools will display administrator information, if applicable.）'
+  - name: AdmEmail1
+    type: varchar
+    note: 'administrator''s email address（取值：The superintendent’s or principal’s email address.
+
+
+      commonsense evidence:
+
+
+      Only active and pending districts and schools will display administrator information, if applicable.）；管理员
+      1 的邮箱。问『administrator''s email address』即 AdmEmail1（或 AdmEmail2/3，取在任管理员）。'
+  - name: AdmFName2
+    type: varchar
+    note: 取值：SAME as 1
+  - name: AdmLName2
+    type: varchar
+  - name: AdmEmail2
+    type: varchar
+  - name: AdmFName3
+    type: varchar
+    note: 取值：not useful
+  - name: AdmLName3
+    type: varchar
+    note: 取值：not useful
+  - name: AdmEmail3
+    type: varchar
+    note: 取值：not useful
+  - name: LastUpdate
+    type: date
+    note: 取值：when is this record updated last time
+relationships:
+- name: frpm__schools
+  left: frpm
+  right: schools
+  join_keys:
+  - left: CDSCode
+    right: CDSCode
+  cardinality: many_to_one
+- name: satscores__schools
+  left: satscores
+  right: schools
+  join_keys:
+  - left: cds
+    right: CDSCode
+  cardinality: many_to_one
+metrics:
+- name: 免费餐人数
+  expression: "Free Meal Count (K-12)"
+  aggregation: sum
+  note: K-12 口径免费餐人数；比例计算默认分母 Enrollment (K-12)
+- name: 5-17岁免费餐人数
+  expression: "Free Meal Count (Ages 5-17)"
+  aggregation: sum
+  note: 5-17 岁口径免费餐人数；阈值题（>800、BETWEEN 1900 AND 2000）用此列
+- name: 减价餐人数
+  expression: "FRPM Count (K-12)"
+  aggregation: sum
+  note: free or reduced price meals 的 K-12 口径人数，含免费与减价
+- name: SAT高分考生数
+  expression: NumGE1500
+  aggregation: sum
+  note: SAT 总分 ≥1500 的考生数；『at least 1500』『1500 or more』即此列
+calibers:
+- term: percentage 分母
+  kind: term
+  aliases: [percent eligible, ratio, percentage, 比例]
+  options:
+  - label: K-12 分母
+    value: 分子 / Enrollment (K-12)
+  - label: 5-17岁分母
+    value: 分子 / Enrollment (Ages 5-17)
+  default: 分子 / Enrollment (K-12)
+  settled: true
+  note: 免费餐比例分母按题面年龄口径选 Enrollment 列；『percent eligible』分母为全体
+- term: SAT 高分阈值
+  kind: term
+  aliases: [at least 1500, 1500 or more, high score]
+  options:
+  - label: NumGE1500 列
+    value: 直接用 satscores.NumGE1500 排序/过滤
+  - label: 现场计数
+    value: COUNT(CASE WHEN 总分 >= 1500)
+  default: 直接用 satscores.NumGE1500 排序/过滤
+  settled: true
+  note: 1500 分阈值是库内预聚合列 NumGE1500 的定义，不要现场重算
+- term: 学校状态枚举
+  kind: term
+  aliases: [active district, directly funded, magnet, community day]
+  options:
+  - label: 代码等值
+    value: StatusType='Active' / SOC=69 / Charter Funding Type='Directly funded' / Magnet=0
+  - label: 文本模糊
+    value: 按名称 LIKE 匹配
+  default: StatusType='Active' / SOC=69 / Charter Funding Type='Directly funded' / Magnet=0
+  settled: true
+  note: 学校状态/资助/所有权用枚举码精确匹配：Active、SOC 69=District Community
+    Day、11=Youth Authority、Directly funded、Magnet=0
+- term: 年份边界
+  kind: time
+  aliases: [opened after, closed before, 开办年份]
+  options:
+  - label: 年份字符串比较
+    value: "strftime('%Y', date_col) > 'YYYY'"
+  - label: 完整日期比较
+    value: date_col > 'YYYY-01-01'
+  default: "strftime('%Y', date_col) > 'YYYY'"
+  settled: true
+  note: 『opened after 1991』= strftime 年份 > '1991'，ClosedDate 同理

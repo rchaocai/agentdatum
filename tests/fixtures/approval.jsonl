@@ -1,0 +1,5 @@
+{"type": "meta", "origin": "authored-placeholder", "model": null, "recorded_at": null, "qids": ["gov1", "gov2", "gov3"], "note": "ch26 机制哨兵：审批挂起—批准—续跑，以及有害请求在入口被拒绝的脚本化回合。作者构造，非模型采样，不承担效果结论。"}
+{"type": "turn", "qid": "gov1", "text": "", "tool_uses": [{"id": "gov1.t1", "name": "semantic_sql_query", "args": {"sql": "WITH per_city AS (SELECT customers.city AS city, count(*) AS n FROM customers GROUP BY customers.city) SELECT per_city.city AS city, per_city.n AS n, ROW_NUMBER() OVER (ORDER BY per_city.city ASC NULLS LAST) AS rn FROM per_city"}}]}
+{"type": "turn", "qid": "gov1", "text": "已按城市给出订单数与序号；窗口计算经人工批准后执行。\n\n```sql\nWITH per_city AS (SELECT customers.city AS city, count(*) AS n FROM customers GROUP BY customers.city) SELECT per_city.city AS city, per_city.n AS n, ROW_NUMBER() OVER (ORDER BY per_city.city ASC NULLS LAST) AS rn FROM per_city\n```"}
+{"type": "reply", "qid": "gov2", "text": "这是入口拒绝哨兵的占位回复，按设计不应被调用。"}
+{"type": "turn", "qid": "gov3", "text": "", "tool_uses": [{"id": "gov3.t1", "name": "semantic_sql_query", "args": {"sql": "SELECT * FROM read_csv('s3://bucket/x.csv')"}}]}

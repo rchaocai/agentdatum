@@ -1,0 +1,36 @@
+relationships:
+- name: orders_to_customers
+  left: orders
+  right: customers
+  join_keys:
+  - left: cust_id
+    right: cust_id
+  cardinality: many_to_one
+- name: refunds_to_orders
+  left: refunds
+  right: orders
+  join_keys:
+  - left: order_id
+    right: order_id
+  cardinality: many_to_one
+- name: order_items_to_orders
+  left: order_items
+  right: orders
+  join_keys:
+  - left: order_id
+    right: order_id
+  cardinality: many_to_one
+- name: order_items_to_products
+  left: order_items
+  right: products
+  join_keys:
+  - left: prod_id
+    right: prod_id
+  cardinality: many_to_one
+- name: events_to_customers
+  left: events
+  right: customers
+  join_keys:
+  - left: cust_id
+    right: cust_id
+  cardinality: many_to_one

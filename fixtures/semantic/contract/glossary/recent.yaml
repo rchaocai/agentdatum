@@ -1,0 +1,14 @@
+term: 最近
+kind: time
+aliases:
+- 近期
+options:
+- label: 近 7 天
+  value: '7'
+  description: 统计窗口为最近 7 天
+- label: 近 30 天
+  value: '30'
+  description: 统计窗口为最近 30 天
+default: '30'
+settled: true
+note: 业务已约定唯一窗口 30 天；不问，答案必须标注按近 30 天口径

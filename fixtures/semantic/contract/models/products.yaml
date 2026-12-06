@@ -1,0 +1,15 @@
+name: products
+table_reference: products
+columns:
+- name: prod_id
+  type: integer
+  note: 商品号，主键
+- name: name
+  type: varchar
+  note: 商品名
+- name: cat
+  type: varchar
+  note: 类目
+- name: price
+  type: float
+  note: 商品定价

@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "southwind": {
+      "transport": "stdio",
+      "command": "${AGENTDATUM_PYTHON:-python}",
+      "args": [
+        "-u",
+        "-m",
+        "mcp_servers.southwind_mcp",
+        "--transport",
+        "stdio"
+      ],
+      "cwd": "${AGENTDATUM_ROOT:-.}",
+      "approval": "approved",
+      "allowed_tools": ["get_schema"]
+    },
+    "open_data": {
+      "transport": "http",
+      "url": "http://127.0.0.1:${AGENTDATUM_MCP_PORT}/mcp",
+      "token": "${AGENTDATUM_MCP_TOKEN}",
+      "sse": true,
+      "approval": "approved",
+      "allowed_tools": ["city_profiles", "city_profile"]
+    }
+  }
+}

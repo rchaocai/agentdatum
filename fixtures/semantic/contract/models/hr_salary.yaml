@@ -1,0 +1,12 @@
+name: hr_salary
+table_reference: hr_salary
+columns:
+- name: emp_id
+  type: integer
+  note: 员工号，主键
+- name: name
+  type: varchar
+  note: 员工姓名
+- name: salary
+  type: integer
+  note: 月薪，单位元

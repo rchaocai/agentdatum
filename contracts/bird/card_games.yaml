@@ -1,0 +1,538 @@
+# card_games — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: card_games
+models:
+- name: cards
+  table_reference: cards
+  columns:
+  - name: id
+    type: integer
+  - name: artist
+    type: varchar
+    note: The name of the artist that illustrated the card art.
+  - name: asciiName
+    type: varchar
+    note: The ASCII(opens new window) (Basic/128) code formatted card name with no special unicode characters.
+  - name: availability
+    type: varchar
+    note: A list of the card's available printing types.（取值："arena", "dreamcast", "mtgo", "paper", "shandalar"）
+  - name: borderColor
+    type: varchar
+    note: The color of the card border.（取值："black", "borderless", "gold", "silver", "white"）；边框颜色枚举：'borderless'=无边框卡，另有
+      'black'/'white'/'gold'。问『borderless card』即 borderColor = 'borderless'。
+  - name: cardKingdomFoilId
+    type: varchar
+    note: 'card Kingdom Foil Id（取值：commonsense evidence:
+
+      cardKingdomFoilId, when paired with cardKingdomId that is not Null, is incredibly powerful.）'
+  - name: cardKingdomId
+    type: varchar
+    note: card Kingdom Id（取值：A list of all the colors in the color indicator）
+  - name: colorIdentity
+    type: varchar
+    note: A list of all the colors found in manaCost, colorIndicator, and text
+  - name: colorIndicator
+    type: varchar
+    note: A list of all the colors in the color indicator (The symbol prefixed to a card's types).
+  - name: colors
+    type: varchar
+    note: A list of all the colors in manaCost and colorIndicator.（取值：Some cards may not have values,
+      such as cards with "Devoid" in its text.）
+  - name: convertedManaCost
+    type: float
+    note: The converted mana cost of the card. Use the manaValue property.（取值：if value is higher, it means
+      that this card cost more converted mana）
+  - name: duelDeck
+    type: varchar
+    note: The indicator for which duel deck the card is in.
+  - name: edhrecRank
+    type: integer
+    note: The card rank on EDHRec
+  - name: faceConvertedManaCost
+    type: float
+    note: The converted mana cost or mana value for the face for either half or part of the card.（取值：if
+      value is higher, it means that this card cost more converted mana for the face）
+  - name: faceName
+    type: varchar
+    note: The name on the face of the card.
+  - name: flavorName
+    type: varchar
+    note: The promotional card name printed above the true card name on special cards that has no game
+      function.
+  - name: flavorText
+    type: varchar
+    note: The italicized text found below the rules text that has no game function.；风味文本。『有风味文本』即 flavorText
+      IS NOT NULL。
+  - name: frameEffects
+    type: varchar
+    note: The visual frame effects.（取值："colorshifted", "companion", "compasslanddfc", "devoid", "draft",
+      "etched", "extendedart", "fullart", "inverted", "legendary", "lesson", "miracle", "mooneldrazidfc",
+      "nyxtouched", "originpwdfc", "showcase", "snow", "sunmoondfc", "textless", "tombstone", "waxingandwaningmoondfc"）
+  - name: frameVersion
+    type: varchar
+    note: The version of the card frame style.（取值："1993", "1997", "2003", "2015", "future"）
+  - name: hand
+    type: varchar
+    note: "The starting maximum hand size total modifier.（取值：A + or - character precedes an integer. \n\
+      commonsense evidence:\npositive maximum hand size: +1, +2, ....\nnegative maximum hand size: -1,\
+      \ ....\nneural maximum hand size: 0....）"
+  - name: hasAlternativeDeckLimit
+    type: integer
+    note: 'If the card allows a value other than 4 copies in a deck.（取值：0: disallow 1: allow）'
+  - name: hasContentWarning
+    type: integer
+    note: 'If the card marked by Wizards of the Coast (opens new window) for having sensitive content.
+      See this official article (opens new window) for more information.（取值：0: doesn''t have 1: has sensitve
+      content or Wizards of the Coast
+
+      commonsense evidence:
+
+      Cards with this property may have missing or degraded properties and values.）'
+  - name: hasFoil
+    type: integer
+    note: 'If the card can be found in foil（取值：0: cannot be found 1: can be found）'
+  - name: hasNonFoil
+    type: integer
+    note: 'If the card can be found in non-foil（取值：0: cannot be found 1: can be found）'
+  - name: isAlternative
+    type: integer
+    note: 'If the card is an alternate variation to an original printing（取值：0: is not 1: is）'
+  - name: isFullArt
+    type: integer
+    note: 'If the card has full artwork.（取值：0: doesn''t have, 1: has full artwork）'
+  - name: isOnlineOnly
+    type: integer
+    note: 'If the card is only available in online game variations.（取值：0: is not 1: is）'
+  - name: isOversized
+    type: integer
+    note: 'If the card is oversized.（取值：0: is not 1: is）'
+  - name: isPromo
+    type: integer
+    note: 'If the card is a promotional printing.（取值：0: is not 1: is）'
+  - name: isReprint
+    type: integer
+    note: 'If the card has been reprinted.（取值：0: has not 1: has not been）'
+  - name: isReserved
+    type: integer
+    note: 'If the card is on the Magic: The Gathering Reserved List (opens new window)（取值：If the card
+      is on the Magic, it will appear in The Gathering Reserved List）'
+  - name: isStarter
+    type: integer
+    note: 'If the card is found in a starter deck such as Planeswalker/Brawl decks.（取值：0: is not 1: is）'
+  - name: isStorySpotlight
+    type: integer
+    note: 'If the card is a Story Spotlight card.（取值：0: is not 1: is）'
+  - name: isTextless
+    type: integer
+    note: 'If the card does not have a text box.（取值：commonsense evidence:
+
+      0: has a text box;
+
+      1: doesn''t have a text box;）'
+  - name: isTimeshifted
+    type: integer
+    note: 'If the card is time shifted（取值：commonsense evidence:
+
+      If the card is "timeshifted", a feature of certain sets where a card will have a different frameVersion.）'
+  - name: keywords
+    type: varchar
+    note: A list of keywords found on the card.
+  - name: layout
+    type: varchar
+    note: The type of card layout. For a token card, this will be "token"
+  - name: leadershipSkills
+    type: varchar
+    note: A list of formats the card is legal to be a commander in
+  - name: life
+    type: varchar
+    note: The starting life total modifier. A plus or minus character precedes an integer.
+  - name: loyalty
+    type: varchar
+    note: The starting loyalty value of the card.（取值：Used only on cards with "Planeswalker" in its types.
+      empty means unkown）
+  - name: manaCost
+    type: varchar
+    note: 'The mana cost of the card wrapped in brackets for each value.（取值：commonsense evidence:
+
+      manaCost is unconverted mana cost）'
+  - name: mcmId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: mcmMetaId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: mtgArenaId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: mtgjsonV4Id
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: mtgoFoilId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: mtgoId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: multiverseId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: name
+    type: varchar
+    note: The name of the card.（取值：Cards with multiple faces, like "Split" and "Meld" cards are given
+      a delimiter.）；卡名。
+  - name: number
+    type: varchar
+    note: The number of the card；卡编号。
+  - name: originalReleaseDate
+    type: varchar
+    note: original Release Date（取值：The original release date in ISO 8601(opens new window) format for
+      a promotional card printed outside of a cycle window, such as Secret Lair Drop promotions.）
+  - name: originalText
+    type: varchar
+    note: original Text（取值：The text on the card as originally printed.）
+  - name: originalType
+    type: varchar
+    note: original Type（取值：The type of the card as originally printed. Includes any supertypes and subtypes.）
+  - name: otherFaceIds
+    type: varchar
+    note: other Face Ids（取值：A list of card UUID's to this card's counterparts, such as transformed or
+      melded faces.）
+  - name: power
+    type: varchar
+    note: 'The power of the card.（取值：commonsense evidence:
+
+      ∞ means infinite power
+
+      null or * refers to unknown power）'
+  - name: printings
+    type: varchar
+    note: A list of set printing codes the card was printed in, formatted in uppercase.
+  - name: promoTypes
+    type: varchar
+    note: A list of promotional types for a card.（取值："arenaleague", "boosterfun", "boxtopper", "brawldeck",
+      "bundle", "buyabox", "convention", "datestamped", "draculaseries", "draftweekend", "duels", "event",
+      "fnm", "gameday", "gateway", "giftbox", "gilded", "godzillaseries", "instore", "intropack", "jpwalker",
+      "judgegift", "league", "mediainsert", "neonink", "openhouse", "planeswalkerstamped", "playerrewards",
+      "playpromo", "premiereshop", "prerelease", "promopack", "release", "setpromo", "stamped", "textured",
+      "themepack", "thick", "tourney", "wizardsplaynetwork"）
+  - name: purchaseUrls
+    type: varchar
+    note: Links that navigate to websites where the card can be purchased.
+  - name: rarity
+    type: varchar
+    note: The card printing rarity.
+  - name: scryfallId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: scryfallIllustrationId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: scryfallOracleId
+    type: varchar
+    note: 取值：NOT USEFUL
+  - name: setCode
+    type: varchar
+    note: The set printing code that the card is from.；所属系列代码，关联 sets.code。
+  - name: side
+    type: varchar
+    note: 'The identifier of the card side.（取值：Used on cards with multiple faces on the same card.
+
+      commonsense evidence:
+
+      if this value is empty, then it means this card doesn''t have multiple faces on the same card.）；双面卡的面标识。NULL=单面卡（『没有多面』即
+      side IS NULL）。'
+  - name: subtypes
+    type: varchar
+    note: A list of card subtypes found after em-dash.；子类型列表（如 'Angel','Wizard'）。
+  - name: supertypes
+    type: varchar
+    note: 'A list of card supertypes found before em-dash.（取值：commonsense evidence:
+
+      list of all types should be the union of subtypes and supertypes）'
+  - name: tcgplayerProductId
+    type: varchar
+  - name: text
+    type: varchar
+    note: The rules text of the card.
+  - name: toughness
+    type: varchar
+    note: The toughness of the card.
+  - name: type
+    type: varchar
+    note: The type of the card as visible, including any supertypes and subtypes.（取值："Artifact", "Card",
+      "Conspiracy", "Creature", "Dragon", "Dungeon", "Eaturecray", "Elemental", "Elite", "Emblem", "Enchantment",
+      "Ever", "Goblin", "Hero", "Instant", "Jaguar", "Knights", "Land", "Phenomenon", "Plane", "Planeswalker",
+      "Scariest", "Scheme", "See", "Sorcery", "Sticker", "Summon", "Token", "Tribal", "Vanguard", "Wolf",
+      "You’ll", "instant"）
+  - name: types
+    type: varchar
+    note: A list of all card types of the card, including Un‑sets and gameplay variants.；卡类型列表（如 'Creature'）。问『Creature-type
+      cards』即 types = 'Creature'。
+  - name: uuid
+    type: varchar
+    note: The universal unique identifier (v5) generated by MTGJSON. Each entry is unique.（取值：NOT USEFUL）；卡唯一标识，关联
+      foreign_data.uuid 与 legalities.uuid。
+  - name: variations
+    type: varchar
+  - name: watermark
+    type: varchar
+    note: The name of the watermark on the card.
+- name: foreign_data
+  table_reference: foreign_data
+  columns:
+  - name: id
+    type: integer
+    note: unique id number identifying this row of data
+  - name: flavorText
+    type: varchar
+    note: The foreign flavor text of the card.；外语版风味文本。
+  - name: language
+    type: varchar
+    note: The foreign language of card.；外语版语言（如 'Russian'）。问『illustrated in Russian / foreign language』即该列。
+  - name: multiverseid
+    type: integer
+    note: The foreign multiverse identifier of the card.
+  - name: name
+    type: varchar
+    note: The foreign name of the card.
+  - name: text
+    type: varchar
+    note: The foreign text ruling of the card.
+  - name: type
+    type: varchar
+    note: The foreign type of the card. Includes any supertypes and subtypes.
+  - name: uuid
+    type: varchar
+- name: legalities
+  table_reference: legalities
+  columns:
+  - name: id
+    type: integer
+    note: unique id identifying this legality
+  - name: format
+    type: varchar
+    note: format of play（取值：each value refers to different rules to play）；赛制枚举：'legacy'=Legacy 赛制，'standard'=Standard，'modern'=Modern
+      等。问『legacy card』即 format = 'legacy'。
+  - name: status
+    type: varchar
+    note: '取值：• legal
+
+      • banned
+
+      • restricted；该赛制下合法性枚举：''legal''=合法，''banned''=禁用，''restricted''=限制。问『legal status』即 status = ''legal''。'
+  - name: uuid
+    type: varchar
+- name: rulings
+  table_reference: rulings
+  columns:
+  - name: id
+    type: integer
+    note: unique id identifying this ruling
+  - name: date
+    type: date
+    note: date
+  - name: text
+    type: varchar
+    note: description about this ruling
+  - name: uuid
+    type: varchar
+- name: set_translations
+  table_reference: set_translations
+  columns:
+  - name: id
+    type: integer
+    note: unique id identifying this set
+  - name: language
+    type: varchar
+    note: language of this card set
+  - name: setCode
+    type: varchar
+    note: the set code for this set
+  - name: translation
+    type: varchar
+    note: translation of this card set
+- name: sets
+  table_reference: sets
+  columns:
+  - name: id
+    type: integer
+    note: unique id identifying this set
+  - name: baseSetSize
+    type: integer
+    note: The number of cards in the set.
+  - name: block
+    type: varchar
+    note: The block name the set was in.
+  - name: booster
+    type: varchar
+    note: A breakdown of possibilities and weights of cards in a booster pack.
+  - name: code
+    type: varchar
+    note: The set code for the set.；系列代码（如 'SS2'）。
+  - name: isFoilOnly
+    type: integer
+    note: If the set is only available in foil.
+  - name: isForeignOnly
+    type: integer
+    note: If the set is available only outside the United States of America.
+  - name: isNonFoilOnly
+    type: integer
+    note: If the set is only available in non-foil.
+  - name: isOnlineOnly
+    type: integer
+    note: If the set is only available in online game variations.
+  - name: isPartialPreview
+    type: integer
+    note: If the set is still in preview (spoiled). Preview sets do not have complete data.
+  - name: keyruneCode
+    type: varchar
+    note: The matching Keyrune code for set image icons.
+  - name: mcmId
+    type: integer
+    note: The Magic Card Marketset identifier.；Magic Card Market（MCM）商品 id。问『magic card market id』即该列。
+  - name: mcmIdExtras
+    type: integer
+    note: The split Magic Card Market set identifier if a set is printed in two sets. This identifier
+      represents the second set's identifier.
+  - name: mcmName
+    type: varchar
+  - name: mtgoCode
+    type: varchar
+    note: 'The set code for the set as it appears on Magic: The Gathering Online（取值：commonsense evidence:
+
+      if the value is null or empty, then it doesn''t appear on Magic: The Gathering Online）'
+  - name: name
+    type: varchar
+    note: The name of the set.
+  - name: parentCode
+    type: varchar
+    note: The parent set code for set variations like promotions, guild kits, etc.
+  - name: releaseDate
+    type: date
+    note: The release date in ISO 8601 format for the set.
+  - name: tcgplayerGroupId
+    type: integer
+    note: The group identifier of the set on TCGplayer
+  - name: totalSetSize
+    type: integer
+    note: The total number of cards in the set, including promotional and related supplemental products
+      but excluding Alchemy modifications - however those cards are included in the set itself.
+  - name: type
+    type: varchar
+    note: The expansion type of the set.（取值："alchemy", "archenemy", "arsenal", "box", "commander", "core",
+      "draft_innovation", "duel_deck", "expansion", "from_the_vault", "funny", "masterpiece", "masters",
+      "memorabilia", "planechase", "premium_deck", "promo", "spellbook", "starter", "token", "treasure_chest",
+      "vanguard"）
+relationships:
+- name: foreign_data__cards
+  left: foreign_data
+  right: cards
+  join_keys:
+  - left: uuid
+    right: uuid
+  cardinality: many_to_one
+- name: legalities__cards
+  left: legalities
+  right: cards
+  join_keys:
+  - left: uuid
+    right: uuid
+  cardinality: many_to_one
+- name: rulings__cards
+  left: rulings
+  right: cards
+  join_keys:
+  - left: uuid
+    right: uuid
+  cardinality: many_to_one
+- name: set_translations__sets
+  left: set_translations
+  right: sets
+  join_keys:
+  - left: setCode
+    right: code
+  cardinality: many_to_one
+metrics:
+- name: 卡牌数
+  expression: cards.id
+  aggregation: count
+  note: 数卡行；『how many artists/types』也数行不去重
+- name: 翻译条目数
+  expression: set_translations.translation
+  aggregation: count_distinct
+  note: 排除 NULL；单表计数不 join cards，防行放大
+- name: 系列数
+  expression: sets.id
+  aggregation: count
+  note: 经 set_translations 关联时会隐式过滤无翻译的系列
+calibers:
+- term: 卡牌输出标识
+  kind: term
+  aliases: [which card, what are the cards, list the cards]
+  options:
+  - label: 卡 id
+    value: 返回 cards.id
+  - label: 卡名
+    value: 返回 cards.name
+  default: 返回 cards.id
+  settled: true
+  note: 题面没有 Name 字样时标准答案输出 cards.id，不惯性给卡名
+- term: 语言归属
+  kind: term
+  aliases: [language, translation, foreign name, version]
+  options:
+  - label: 集合翻译
+    value: set_translations 按 setCode 关联
+  - label: 卡外语名
+    value: foreign_data 按 uuid 关联
+  default: set_translations 按 setCode 关联
+  settled: true
+  note: 集合语言/翻译走 set_translations；卡的外语名/外文文本走 foreign_data；『the
+    set of cards with X』以卡名定位 setCode
+- term: percentage 分母
+  kind: term
+  aliases: [percentage, proportion, percent]
+  options:
+  - label: 题面总体
+    value: SUM(条件分子) * 100 / COUNT(总体行)
+  - label: For all 子集
+    value: 分母取题面 "For all" 限定的子集行数
+  default: SUM(条件分子) * 100 / COUNT(总体行)
+  settled: true
+  note: 分母是行数不是数值列求和；分子用 SUM(CASE WHEN 条件)
+- term: 最值取数
+  kind: term
+  aliases: [highest, most common, oldest, least]
+  options:
+  - label: 排序取一
+    value: ORDER BY X LIMIT 1（并列不全返）
+  - label: 分组众数
+    value: GROUP BY X ORDER BY COUNT(*) DESC LIMIT 1
+  default: ORDER BY X LIMIT 1（并列不全返）
+  settled: true
+  note: 最值一律排序取一；『most common X』= 分组计数取最大
+- term: 布尔问句
+  kind: term
+  aliases: [is there, if there are any, whether]
+  options:
+  - label: YES/NO
+    value: IIF(条件, 'YES', 'NO') 单列
+  - label: 返回原始行
+    value: 返回命中的行
+  default: IIF(条件, 'YES', 'NO') 单列
+  settled: true
+  note: 存在性问句输出单列 YES/NO
+- term: 合法性状态
+  kind: term
+  aliases: [status, banned, legal, restricted]
+  options:
+  - label: 首字母大写等值
+    value: status = 'Legal' / 'Banned' / 'Restricted'（format 小写）
+  - label: 模糊匹配
+    value: LIKE
+  default: status = 'Legal' / 'Banned' / 'Restricted'（format 小写）
+  settled: true
+  note: 合法性状态首字母大写精确等值；过滤=存在匹配行

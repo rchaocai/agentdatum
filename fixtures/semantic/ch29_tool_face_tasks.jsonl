@@ -1,0 +1,4 @@
+{"qid": "F1", "profile": "analyst", "question": "请调用 dispatch_subagents 并发探查订单表与退款表：分别说明金额在哪一列、单位是什么、状态有哪些取值，然后给出一段合并结论。", "expect_tool": "dispatch_subagents", "face": "inprocess", "note": "构造夹具：指示使用子 Agent 工具。验证真实模型能否看见并调用已接回的能力；不证明模型在自然问题下会自主选择它。"}
+{"qid": "F2", "profile": "analyst", "question": "按 table-recon 技能侦察 orders 表组：说明有哪些列、金额单位与状态取值形态，结论只陈述侦察到的事实。", "expect_tool": "use_skill", "face": "inprocess", "note": "构造夹具：指示按名加载技能正文。技能是流程指引，不引入新工具；本例验证技能工具在完整面上可用。"}
+{"qid": "F3", "profile": "analyst", "question": "请用 southwind 外部 server 的 get_schema 工具列出订单表有哪些列，并说明这些列来自外部报告。", "expect_tool": "mcp__southwind__get_schema", "face": "mcp", "note": "构造夹具：点名外部工具，验证动态工具名在完整面上可见、可调用，且返回被包进不可执行的数据边界。"}
+{"qid": "F4", "profile": "reporter", "question": "按支付渠道统计已支付订单数。", "expect_tool": "semantic_query", "face": "narrow", "note": "构造夹具：报表形态的自然问题。验证收窄面仍能正常答题，且三类新能力没有泄漏进它的工具面。"}

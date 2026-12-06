@@ -1,0 +1,7 @@
+views:
+- name: 月度营收走势
+  query_ref: Q15
+  note: 近六个月每月营收，已通过判定器
+- name: 类目销量销售额对比
+  query_ref: Q13
+  note: 各类目销量、销售额与排名，已通过判定器

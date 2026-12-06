@@ -1,0 +1,15 @@
+domain: revenue
+metrics:
+- name: 营收
+  expression: sum(CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan ELSE 0 END) -
+    sum(refunds.amt)
+  aggregation: none
+  allowed_dimensions:
+  - orders.created_at
+  note: 流入钱；已支付订单金额（元）减退款金额（元），与销售额不同
+- name: 退款率
+  expression: CASE WHEN lower(orders.sts) = 'refunded' THEN 1.0 ELSE 0.0 END
+  aggregation: avg
+  allowed_dimensions:
+  - products.cat
+  note: 退款状态订单占比；按类目统计需经 order_items 到 products

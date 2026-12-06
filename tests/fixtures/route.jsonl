@@ -1,0 +1,6 @@
+{"type": "meta", "origin": "authored-placeholder", "model": null, "recorded_at": null, "qids": ["cmp.weak", "cmp.strong"], "note": "ch30 服务化段的脚本化剧本：同一个多步问题（对比支付渠道分布与退款原因分布）的两条轨迹。cmp.weak 是错配证据——弱档只完成一半任务、终答缺第二半；cmp.strong 两步完整。两条轨迹的语句都是单模型分组，不触发跨域聚合审批规则；全部为脚本化记录，非模型采样；终答数字一律写成结果集槽位，错配结论只在剧本内成立，不外推真实模型准确率。"}
+{"type": "turn", "qid": "cmp.weak", "text": "", "tool_uses": [{"id": "cmpw.t1", "name": "semantic_sql_query", "args": {"sql": "SELECT orders.pay_channel AS \"orders.pay_channel\", count(orders.order_id) AS \"订单数\" FROM orders AS orders GROUP BY orders.pay_channel"}}]}
+{"type": "turn", "qid": "cmp.weak", "text": "支付渠道的订单数（节选）：{c1}、{c2}、{c3}。退款原因分布这一半没有算——弱档在多步任务上只交了一半。"}
+{"type": "turn", "qid": "cmp.strong", "text": "", "tool_uses": [{"id": "cmps.t1", "name": "semantic_sql_query", "args": {"sql": "SELECT orders.pay_channel AS \"orders.pay_channel\", count(orders.order_id) AS \"订单数\" FROM orders AS orders GROUP BY orders.pay_channel"}}]}
+{"type": "turn", "qid": "cmp.strong", "text": "", "tool_uses": [{"id": "cmps.t2", "name": "semantic_sql_query", "args": {"sql": "SELECT refunds.reason AS \"refunds.reason\", count(refunds.refund_id) AS \"退款笔数\" FROM refunds AS refunds GROUP BY refunds.reason"}}]}
+{"type": "turn", "qid": "cmp.strong", "text": "支付渠道订单数（节选）：{c1}、{c2}；对应口径的退款原因笔数（节选）：{c6}、{c7}。两半都算完了。"}

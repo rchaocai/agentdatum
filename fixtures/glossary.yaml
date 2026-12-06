@@ -1,0 +1,96 @@
+# Business glossary — the precursor to a semantic model (ch17).
+#
+# Free-text definitions for the terms the 20 questions use. Each entry
+# carries aliases (for matching) and links (the tables the term lives
+# on). This file is the source of business meaning: diff-able, review-able,
+# and — in the production shape — split one file per term under
+# knowledge/glossary/ (the Wren layout). The teaching repo keeps it as a
+# single file; the structure is the same.
+#
+# Definitions state the correct calibers. Where a question states no
+# caliber (Q3 asks for revenue without defining it), the definition
+# supplies the missing fact: supplying it is the mechanism; whether the
+# model obeys it is the live track's question; making the definition
+# contractual is ch17.
+
+terms:
+  营收:
+    aliases: [营业额, 收入, revenue]
+    definition: >
+      已支付订单金额合计减退款金额。orders.amt 单位为分，需除以 100 折算为元；
+      refunds.amt 已是元。口径 = SUM(orders.amt WHERE lower(sts)='paid') / 100
+      - SUM(refunds.amt)。营收与销售额不同：营收是流入钱，销售额是成交额。
+    links: [orders, refunds]
+  活跃客户:
+    aliases: [活跃用户, active]
+    definition: >
+      某月内至少有一条已支付订单（lower(sts)='paid'）的客户，按 customers.cust_id 计。
+    links: [orders, customers]
+  头部用户:
+    aliases: [头部客户, 高价值客户, top]
+    definition: >
+      按累计已支付消费金额排名前 10% 的客户。先按 cust_id 汇总 orders.amt（已支付），
+      再取排名前 10% 的 cust_id 集合。
+    links: [orders, customers]
+  退款率:
+    aliases: [退货率, refund_rate]
+    definition: >
+      退款订单数 / 总订单数。按类目分组时，分母是该类目的订单数
+      （orders 经 order_items 关联 products.cat），分子是其中已退款的订单数。
+    links: [orders, refunds, order_items, products]
+  客单价:
+    aliases: [平均订单金额, avg_order_value]
+    definition: 已支付订单总金额 / 已支付订单数。金额按 orders.amt / 100 折算为元。
+    links: [orders]
+  流失客户:
+    aliases: [流失, churned]
+    definition: 上月有订单、本月无订单的客户（按 customers.cust_id 计）。
+    links: [orders, customers]
+  销售额:
+    aliases: [成交额, GMV, gmv]
+    definition: >
+      SUM(order_items.qty * order_items.unit_price)。与营收不同：销售额是成交额，
+      不区分支付状态、不减退款。
+    links: [order_items, products]
+  销量:
+    aliases: [售出量, volume]
+    definition: SUM(order_items.qty)。按类目分组时关联 products.cat。
+    links: [order_items, products]
+  已支付:
+    aliases: [已付款, paid]
+    definition: orders.sts 的取值 paid（大小写不敏感：paid / Paid / PAID）。
+    links: [orders]
+  新增客户:
+    aliases: [新客户, new_customers]
+    definition: customers.created_at 落在指定月份内的客户。
+    links: [customers]
+
+# Question-token -> table-name. The lexical retriever expands a
+# question's tokens through this map: 订单 hits orders, etc. The
+# embedding retriever does not need it (semantic similarity covers
+# synonyms), but the lexical fallback does.
+synonyms:
+  订单: orders
+  客户: customers
+  用户: customers
+  退款: refunds
+  商品: products
+  类目: products
+  明细: order_items
+  事件: events
+  薪资: hr_salary
+  员工: hr_salary
+  城市: customers
+  渠道: orders
+
+# Per-table keywords (Chinese synonyms + column names) the lexical
+# retriever matches against when the glossary is absent — the 漏选
+# baseline. Column names let English tokens in the question hit too.
+table_keywords:
+  customers: [客户, 用户, cust_id, name, city, level, created_at]
+  orders: [订单, amt, sts, pay_channel, created_at, cust_id]
+  refunds: [退款, refund, amt, reason]
+  products: [商品, 类目, cat, price, prod_id, name]
+  order_items: [明细, item, qty, unit_price, prod_id, order_id]
+  events: [事件, event, event_type, ts]
+  hr_salary: [薪资, 员工, salary, emp_id, name]

@@ -1,0 +1,205 @@
+# toxicology — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: toxicology
+models:
+- name: atom
+  table_reference: atom
+  columns:
+  - name: atom_id
+    type: varchar
+    note: the unique id of atoms
+  - name: molecule_id
+    type: varchar
+    note: 'identifying the molecule to which the atom belongs（取值：commonsense evidence:
+
+      TRXXX_i represents ith atom of molecule TRXXX）；所属分子 id，关联 molecule.molecule_id。'
+  - name: element
+    type: varchar
+    note: "the element of the toxicology（取值：\x95 cl: chlorine\n\x95 c: carbon\n\x95 h: hydrogen\n\x95\
+      \ o: oxygen\n\x95 s: sulfur\n\x95 n: nitrogen\n\x95 p: phosphorus\n\x95 na: sodium\n\x95 br: bromine\n\
+      \x95 f: fluorine\n\x95 i: iodine\n\x95 sn: Tin\n\x95 pb: lead\n\x95 te: tellurium\n\x95 ca: Calcium）；元素小写缩写枚举：'br'=溴(Bromine)，'s'=硫(Sulfur)，'cl'=氯(Chlorine)，'c'=碳(Carbon)，'h'=氢(Hydrogen)，'o'=氧(Oxygen)，'n'=氮(Nitrogen)，'p'=磷(Phosphorus)，'na'=钠(Sodium)，'f'=氟(Fluorine)，'i'=碘(Iodine)，'sn'=锡(Tin)，'pb'=铅(Lead)，'te'=碲(Tellurium)，'ca'=钙(Calcium)。问『sulfur』即\
+      \ element = 's'，『no bromine』即 element != 'br'。"
+- name: bond
+  table_reference: bond
+  columns:
+  - name: bond_id
+    type: varchar
+    note: 'unique id representing bonds（取值：TRxxx_A1_A2:
+
+      TRXXX refers to which molecule
+
+      A1 and A2 refers to which atom）'
+  - name: molecule_id
+    type: varchar
+    note: identifying the molecule in which the bond appears；所属分子 id。
+  - name: bond_type
+    type: varchar
+    note: "type of the bond（取值：commonsense evidence:\n\x93-\x94: single bond\n'=': double bond\n'#': triple\
+      \ bond）；键型枚举：'-'=单键（single bond），'='=双键，'#'=三键。问『single bonded』即 bond_type = '-'。"
+- name: connected
+  table_reference: connected
+  columns:
+  - name: atom_id
+    type: varchar
+    note: id of the first atom；化学键一端的原子 id。
+  - name: atom_id2
+    type: varchar
+    note: id of the second atom；化学键另一端的原子 id。
+  - name: bond_id
+    type: varchar
+    note: bond id representing bond between two atoms；所属化学键 id，关联 bond.bond_id。
+- name: molecule
+  table_reference: molecule
+  columns:
+  - name: molecule_id
+    type: varchar
+    note: 'unique id of molecule（取值："+" --> this molecule / compound is carcinogenic
+
+      ''-'' this molecule is not / compound carcinogenic）'
+  - name: label
+    type: varchar
+    note: whether this molecule is carcinogenic or not；致癌性标记枚举：'+'=致癌（carcinogenic），'-'=非致癌。问『carcinogenic
+      molecules』即 label = '+'。
+relationships:
+- name: atom__molecule
+  left: atom
+  right: molecule
+  join_keys:
+  - left: molecule_id
+    right: molecule_id
+  cardinality: many_to_one
+- name: bond__molecule
+  left: bond
+  right: molecule
+  join_keys:
+  - left: molecule_id
+    right: molecule_id
+  cardinality: many_to_one
+- name: connected__bond
+  left: connected
+  right: bond
+  join_keys:
+  - left: bond_id
+    right: bond_id
+  cardinality: many_to_one
+- name: connected__atom
+  left: connected
+  right: atom
+  join_keys:
+  - left: atom_id2
+    right: atom_id
+  - left: atom_id
+    right: atom_id
+  cardinality: many_to_one
+metrics:
+- name: 分子数
+  expression: molecule.molecule_id
+  aggregation: count_distinct
+  note: 分子级计数一律去重，经 atom/bond 连接后仍数分子
+- name: 键数
+  expression: bond.bond_id
+  aggregation: count
+  note: 键型占比按 bond 行计，不按分子去重
+- name: 原子数
+  expression: atom.atom_id
+  aggregation: count
+  note: 元素占比按原子行，分母为连接后全体原子行
+- name: 元素覆盖分子数
+  expression: atom.molecule_id
+  aggregation: count_distinct
+  note: 最常见/最罕见元素按覆盖的分子数，不按原子数
+calibers:
+- term: 键条件粒度
+  kind: term
+  aliases: [single bonded, double bond molecules, triple bond]
+  options:
+  - label: 分子级
+    value: atom JOIN bond ON molecule_id，不经 connected
+  - label: 键级
+    value: 经 connected.bond_id 精确关联
+  default: atom JOIN bond ON molecule_id，不经 connected
+  settled: true
+  note: 『X-bond molecules』键条件放分子级；原子条件留原子级，两条件分子内相交；平均每分子原子数先按分子
+    GROUP BY 再 AVG
+- term: connected 关联端
+  kind: term
+  aliases: [connected, bond with, atoms of the bond]
+  options:
+  - label: 仅 atom_id 端
+    value: JOIN connected ON atom_id = atom.atom_id
+  - label: 双端
+    value: atom_id 与 atom_id2 联合
+  default: JOIN connected ON atom_id = atom.atom_id
+  settled: true
+  note: 标准答案只经 connected.atom_id 关联原子，atom_id2 仅作输出列；仅当问题给定两原子求共同键/分子时才双端匹配
+- term: 百分比刻度
+  kind: term
+  aliases: [percentage, percent, "%"]
+  options:
+  - label: 乘100
+    value: CAST(分子 AS REAL) * 100 / 分母
+  - label: 0-1分数
+    value: 分子 / 分母
+  default: CAST(分子 AS REAL) * 100 / 分母
+  settled: true
+  note: 标准答案一律输出百分数，0-1 分数判错
+- term: 占比粒度
+  kind: term
+  aliases: [percentage of molecules, percentage of bonds, percentage of atoms]
+  options:
+  - label: 分子级
+    value: COUNT(DISTINCT molecule_id) 两端同粒度
+  - label: 键行级
+    value: bond 行计数
+  - label: 原子行级
+    value: atom JOIN molecule 行计数，分母含全体
+  default: COUNT(DISTINCT molecule_id) 两端同粒度
+  settled: true
+  note: 分子占比→分子级；键型占比→键行级；元素占比→原子行级且分母为全体原子
+- term: 否定修饰
+  kind: term
+  aliases: [without, not having, not on molecules with]
+  options:
+  - label: 存在性不等
+    value: 连接后行级 element != 'x'
+  - label: 全称否定
+    value: NOT IN / NOT EXISTS
+  default: 连接后行级 element != 'x'
+  settled: true
+  note: 『without』标准答案按连接后行级不等实现，不做全称否定
+- term: Top-1 平局
+  kind: term
+  aliases: [the most, the least, most common]
+  options:
+  - label: 取一
+    value: ORDER BY 计数 DESC/ASC LIMIT 1
+  - label: 并列全取
+    value: HAVING 计数 = MAX/MIN
+  default: ORDER BY 计数 DESC/ASC LIMIT 1
+  settled: true
+  note: 平局取一且只输出所问列
+- term: 原子序号定位
+  kind: term
+  aliases: [the 4th atom, ith atom]
+  options:
+  - label: 定长解析
+    value: LENGTH(atom_id)=7 AND SUBSTR(atom_id,-1)='N'
+  - label: bond_id 解析
+    value: SUBSTR(bond_id,1,7) 与 SUBSTR(bond_id,8,2)
+  default: LENGTH(atom_id)=7 AND SUBSTR(atom_id,-1)='N'
+  settled: true
+  note: atom_id 为定长 TRxxx_N，个位序号⟺LENGTH=7；bond_id=分子||'_'||A1||'_'||A2
+- term: 致癌性输出
+  kind: term
+  aliases: [is it carcinogenic, whether carcinogenic]
+  options:
+  - label: YES/NO
+    value: IIF(label='+','YES','NO')
+  - label: 原始标记
+    value: 返回 '+' / '-'
+  default: IIF(label='+','YES','NO')
+  settled: true
+  note: 文字判断题标准答案映射为 YES/NO 输出

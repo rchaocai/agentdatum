@@ -1,0 +1,18 @@
+name: refunds
+table_reference: refunds
+columns:
+- name: refund_id
+  type: integer
+  note: 退款单号，主键
+- name: order_id
+  type: integer
+  note: 原订单号，经 refunds_to_orders 连接
+- name: amt
+  type: float
+  note: 退款金额，单位已是元（与 orders.amt 的分不同）
+- name: reason
+  type: varchar
+  note: 退款原因
+- name: created_at
+  type: timestamp
+  note: 退款时间；营收口径按此列归属月份

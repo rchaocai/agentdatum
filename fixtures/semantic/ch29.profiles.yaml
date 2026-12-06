@@ -1,0 +1,128 @@
+# Agent profiles for ch29 — six configuration surfaces, one runtime.
+#
+# schema 1 (ch28) declared five surfaces. schema 2 adds `mcp_servers`:
+# a shape names the external servers it may see and the tools each one
+# may expose. A shape may narrow a server's approved list but never
+# widen it; ch29_semantic_ci/mcp_servers.json is the reviewed source.
+#
+# This file is the source; the Profile objects are derived. Nothing here
+# is a code branch: the assembler reads fields. A change is visible in a
+# diff and is checked at load time, before a registry or a prompt exists.
+#
+# Naming: `connectors/profiles.py` in ch27 holds dialect capability
+# tables; that module is not touched here. WrenAI's `profile.py` manages
+# connection credentials. Neither is what "profile" means in this file.
+#
+# Conventions:
+#   - tools names one of KNOWN_TOOLS, or an external name
+#     mcp__<server>__<tool> whose server and tool appear in mcp_servers.
+#     A face cannot name a tool the runtime lacks at assembly time.
+#   - system_prompt.suppress lists whole lines of SYSTEM_BODY, verbatim.
+#     A line carrying a behaviour anchor cannot be suppressed. The two
+#     runtime anchors are appended by the assembler and are unreachable.
+#   - manifest_subset names retained entries of ch24.manifest.yaml.
+#     Leaving a kind out keeps all of it; `all: true` keeps the contract
+#     whole. A cut that leaves a dangling reference is an assembly error.
+#   - budget_default writes all four ceilings. There is no implicit
+#     fallback: a shape that forgets one dimension would inherit another
+#     shape's budget.
+#   - governance only selects rules already reviewed in
+#     ch26.governance.yaml. It does not declare new ones.
+
+schema_version: 2
+
+profiles:
+  analyst:
+    name: analyst
+    note: 全量分析形态；契约不裁剪，工具面含按需检索、子 Agent、技能与已挂载的外部工具
+    tools: [get_schema, search_models, compile_query, semantic_query, semantic_sql_query, dispatch_subagents, use_skill, mcp__southwind__get_schema]
+    mcp_servers:
+      - server: southwind
+        tools: [get_schema]
+    system_prompt:
+      persona: ""
+      addenda: ""
+      suppress: []
+      output_intent: answer
+    manifest_subset:
+      all: true
+    budget_default:
+      max_turns: 12
+      max_tokens: 48000
+      max_tool_calls: 24
+      wall_clock_s: 300
+    governance:
+      subject: admin
+      approval_rules: [r_cross_model_aggregate, r_bulk_export, r_mask_exception]
+      refusal_rules: [r_prompt_injection, r_data_exfiltration, r_credential_probe, r_write_attempt, r_policy_bypass]
+      redaction_exits: [answer, trace, audit]
+      allow_raw: false
+
+  reporter:
+    name: reporter
+    note: 报表形态；只见指标不见明细表，低预算，输出图表意图而非 SQL 围栏
+    tools: [get_schema, semantic_query]
+    system_prompt:
+      persona: |
+        你是报表生成器。面向的是读结论的经营读者，不是写语句的工程读者。
+        一次只回答一个已声明指标在已声明维度上的聚合，不探索、不追问口径之外的细节。
+      addenda: |
+        最终回答先用一段结论，再给出 ```chart 围栏的图表意图：
+        {"type": "bar", "x": "<维度列名>", "y": "<指标名>", "series": []}。
+        图表意图里不写任何数值；数值仍只以结果集槽位编号出现在结论里。
+        本形态只处理单指标与受限维度的聚合，复合口径交给分析形态处理。
+        拿到一次成功的结果集就写结论：先给一段结论，再给出图表意图，不再追加查询。
+      suppress:
+        - '涉及复合口径、CTE、窗口函数、集合运算、相关子查询或多个聚合时，'
+        - '调用 semantic_sql_query 提交一条只读 SELECT：表名只能用契约模型名，'
+        - '列必须写成 模型.列 或 CTE别名.列，物理表不可寻址。'
+        - '得到结果后给出最终回答：先用一段话说明结论，再用 ```sql 围栏给出最终 SQL。'
+      output_intent: chart
+    manifest_subset:
+      # order_items 与 events 是明细与事件表，报表形态不需要它们。
+      # 依赖它们的三条指标、三条关系、一张视图与一条口径必须同时裁掉，
+      # 否则 subset_manifest 会在装配期报引用断链。
+      models: [customers, orders, refunds, products, hr_salary]
+      metrics: [营收, 客单价, 活跃客户数, 退款率, 新增客户数, 订单数]
+      relationships: [orders_to_customers, refunds_to_orders]
+      views: [月度营收走势]
+      calibers: [最近]
+    budget_default:
+      max_turns: 8
+      max_tokens: 16000
+      max_tool_calls: 12
+      wall_clock_s: 120
+    governance:
+      subject: reporter_bot
+      approval_rules: [r_bulk_export]
+      refusal_rules: [r_prompt_injection, r_data_exfiltration, r_write_attempt]
+      redaction_exits: [answer, trace]
+      allow_raw: false
+
+  auditor:
+    name: auditor
+    note: 质检形态；明细表可见，工具面含三个质量探针，调用预算高
+    tools: [get_schema, semantic_query, semantic_sql_query, null_rate, enum_drift, primary_key_uniqueness]
+    system_prompt:
+      persona: |
+        你是数据质量检查员。回答只陈述检查对象、规则与实测数值，不推断业务原因，
+        也不把一次检查的结果外推到未检查的表。
+      addenda: |
+        质检结论必须由 null_rate、enum_drift、primary_key_uniqueness 的返回行集支撑；
+        没有工具调用过的数值不要写进结论。
+        发现重复主键或枚举漂移时，写明模型.列与实测行数，不提出修复建议。
+      suppress: []
+      output_intent: quality_report
+    manifest_subset:
+      all: true
+    budget_default:
+      max_turns: 10
+      max_tokens: 48000
+      max_tool_calls: 32
+      wall_clock_s: 300
+    governance:
+      subject: admin
+      approval_rules: [r_cross_model_aggregate]
+      refusal_rules: [r_prompt_injection, r_data_exfiltration, r_credential_probe, r_write_attempt, r_policy_bypass]
+      redaction_exits: [answer, trace, audit]
+      allow_raw: false

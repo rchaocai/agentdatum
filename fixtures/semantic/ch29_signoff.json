@@ -1,0 +1,7 @@
+{
+  "pr": "PR-29-01",
+  "reviewer": "业务口径评审",
+  "decision": "approved",
+  "reason": "订单数口径收敛为已支付订单，报表与经营口径一致",
+  "covers": ["metric:订单数"]
+}

@@ -1,0 +1,43 @@
+schema_version: 3
+name: southwind
+metric_domains:
+  营收: revenue
+  退款率: revenue
+  薪资: hr
+  销售额: sales
+  销量: sales
+  客单价: sales
+  订单数: sales
+  活跃客户数: sales
+  新增客户数: sales
+caliber_slugs:
+  头部用户: head_user
+  最近: recent
+order:
+  models:
+  - customers
+  - orders
+  - refunds
+  - products
+  - order_items
+  - events
+  - hr_salary
+  metrics:
+  - 营收
+  - 销售额
+  - 销量
+  - 客单价
+  - 活跃客户数
+  - 退款率
+  - 新增客户数
+  - 订单数
+  - 薪资
+  policies:
+  - p_salary_table
+  - p_east_region
+  - p_guest_scope
+  - p_name_mask
+  - p_name_deny
+  calibers:
+  - 头部用户
+  - 最近

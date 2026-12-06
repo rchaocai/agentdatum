@@ -1,0 +1,6 @@
+{
+  "base_url": "https://your-gateway.example.com/anthropic",
+  "model": "your-model-name",
+  "auth_token": "replace-me",
+  "max_tokens": 8192
+}

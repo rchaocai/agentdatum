@@ -1,0 +1,313 @@
+# superhero — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: superhero
+models:
+- name: alignment
+  table_reference: alignment
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the alignment
+  - name: alignment
+    type: varchar
+    note: "the alignment of the superhero（取值：commonsense evidence:\nAlignment refers to a character's\
+      \ moral and ethical stance and can be used to describe the overall attitude or behavior of a superhero.\
+      \ Some common alignments for superheroes include:\nGood: These superheroes are typically kind, selfless,\
+      \ and dedicated to protecting others and upholding justice. Examples of good alignments include\
+      \ Superman, Wonder Woman, and Spider-Man.\nNeutral: These superheroes may not always prioritize\
+      \ the greater good, but they are not necessarily evil either. They may act in their own self-interest\
+      \ or make decisions based on their own moral code. Examples of neutral alignments include the Hulk\
+      \ and Deadpool.\n\x95\tBad: These superheroes are typically selfish, manipulative, and willing to\
+      \ harm others in pursuit of their own goals. Examples of evil alignments include Lex Luthor and\
+      \ the Joker.）"
+- name: attribute
+  table_reference: attribute
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the attribute
+  - name: attribute_name
+    type: varchar
+    note: 'the attribute（取值：commonsense evidence:
+
+      A superhero''s attribute is a characteristic or quality that defines who they are and what they
+      are capable of. This could be a physical trait, such as superhuman strength or the ability to fly,
+      or a personal trait, such as extraordinary intelligence or exceptional bravery.）；属性名枚举：''Strength''/''Durability''/''Intelligence''
+      等，按问题原文拼写匹配。'
+- name: colour
+  table_reference: colour
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the color
+  - name: colour
+    type: varchar
+    note: the color of the superhero's skin/eye/hair/etc；颜色名。
+- name: gender
+  table_reference: gender
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the gender
+  - name: gender
+    type: varchar
+    note: the gender of the superhero
+- name: hero_attribute
+  table_reference: hero_attribute
+  columns:
+  - name: hero_id
+    type: integer
+    note: 'the id of the hero
+
+      Maps to superhero(id)'
+  - name: attribute_id
+    type: integer
+    note: 'the id of the attribute
+
+      Maps to attribute(id)；属性 id，关联 attribute.id。'
+  - name: attribute_value
+    type: integer
+    note: 'the attribute value（取值：commonsense evidence:
+
+      If a superhero has a higher attribute value on a particular attribute, it means that they are more
+      skilled or powerful in that area compared to other superheroes. For example, if a superhero has
+      a higher attribute value for strength, they may be able to lift heavier objects or deliver more
+      powerful punches than other superheroes.）；属性数值（0-100）。'
+- name: hero_power
+  table_reference: hero_power
+  columns:
+  - name: hero_id
+    type: integer
+    note: 'the id of the hero
+
+      Maps to superhero(id)'
+  - name: power_id
+    type: integer
+    note: 'the id of the power
+
+      Maps to superpower(id)（取值：commonsense evidence:
+
+      In general, a superhero''s attributes provide the foundation for their abilities and help to define
+      who they are, while their powers are the specific abilities that they use to fight crime and protect
+      others.）'
+- name: publisher
+  table_reference: publisher
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the publisher
+  - name: publisher_name
+    type: varchar
+    note: the name of the publisher；出版社名（如 'Dark Horse Comics'）。
+- name: race
+  table_reference: race
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the race
+  - name: race
+    type: varchar
+    note: 'the race of the superhero（取值：commonsense evidence:
+
+      In the context of superheroes, a superhero''s race would refer to the particular group of people
+      that the superhero belongs to base on these physical characteristics）；种族名枚举（如 ''Alien''）。'
+- name: superhero
+  table_reference: superhero
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the superhero
+  - name: superhero_name
+    type: varchar
+    note: the name of the superhero；英雄名（如 '3-D Man'）。问『which superhero』即该列。
+  - name: full_name
+    type: varchar
+    note: 'the full name of the superhero（取值：commonsense evidence:
+
+      The full name of a person typically consists of their given name, also known as their first name
+      or personal name, and their surname, also known as their last name or family name. For example,
+      if someone''s given name is "John" and their surname is "Smith," their full name would be "John
+      Smith."）；英雄真名/全名（如 ''Emil Blonsky''、''Helen Parr''）。'
+  - name: gender_id
+    type: integer
+    note: the id of the superhero's gender；性别 id，关联 gender.id。
+  - name: eye_colour_id
+    type: integer
+    note: the id of the superhero's eye color；眼睛颜色 id，关联 colour.id。『eye colour』即 colour.colour。
+  - name: hair_colour_id
+    type: integer
+    note: the id of the superhero's hair color
+  - name: skin_colour_id
+    type: integer
+    note: the id of the superhero's skin color
+  - name: race_id
+    type: integer
+    note: the id of the superhero's race；种族 id，关联 race.id。『aliens』即 race = 'Alien'。
+  - name: publisher_id
+    type: integer
+    note: the id of the publisher；出版社 id，关联 publisher.id。『published by Dark Horse Comics』即 publisher_name
+      = 'Dark Horse Comics'。
+  - name: alignment_id
+    type: integer
+    note: the id of the superhero's alignment
+  - name: height_cm
+    type: integer
+    note: 'the height of the superhero（取值：commonsense evidence:
+
+      The unit of height is centimeter. If the height_cm is NULL or 0, it means the height of the superhero
+      is missing.）；身高（cm）。『height of over 200cm』即 height_cm > 200。'
+  - name: weight_kg
+    type: integer
+    note: 'the weight of the superhero（取值：commonsense evidence:
+
+      The unit of weight is kilogram. If the weight_kg is NULL or 0, it means the weight of the superhero
+      is missing.）；体重（kg）。'
+- name: superpower
+  table_reference: superpower
+  columns:
+  - name: id
+    type: integer
+    note: the unique identifier of the superpower
+  - name: power_name
+    type: varchar
+    note: the superpower name；超能力名枚举：'Super Strength'/'Flight'/'Wind Control'/'Phoenix Force' 等，按问题原文精确匹配。
+relationships:
+- name: hero_attribute__superhero
+  left: hero_attribute
+  right: superhero
+  join_keys:
+  - left: hero_id
+    right: id
+  cardinality: many_to_one
+- name: hero_attribute__attribute
+  left: hero_attribute
+  right: attribute
+  join_keys:
+  - left: attribute_id
+    right: id
+  cardinality: many_to_one
+- name: hero_power__superpower
+  left: hero_power
+  right: superpower
+  join_keys:
+  - left: power_id
+    right: id
+  cardinality: many_to_one
+- name: hero_power__superhero
+  left: hero_power
+  right: superhero
+  join_keys:
+  - left: hero_id
+    right: id
+  cardinality: many_to_one
+- name: superhero__colour
+  left: superhero
+  right: colour
+  join_keys:
+  - left: skin_colour_id
+    right: id
+  - left: hair_colour_id
+    right: id
+  - left: eye_colour_id
+    right: id
+  cardinality: many_to_one
+- name: superhero__race
+  left: superhero
+  right: race
+  join_keys:
+  - left: race_id
+    right: id
+  cardinality: many_to_one
+- name: superhero__publisher
+  left: superhero
+  right: publisher
+  join_keys:
+  - left: publisher_id
+    right: id
+  cardinality: many_to_one
+- name: superhero__gender
+  left: superhero
+  right: gender
+  join_keys:
+  - left: gender_id
+    right: id
+  cardinality: many_to_one
+- name: superhero__alignment
+  left: superhero
+  right: alignment
+  join_keys:
+  - left: alignment_id
+    right: id
+  cardinality: many_to_one
+metrics:
+- name: 英雄数
+  expression: superhero.id
+  aggregation: count
+  note: 百分比基础计数；『percent of A who B』分母为仅含 A 条件的全体
+- name: 超能力数
+  expression: hero_power.power_id
+  aggregation: count
+  note: 标准答案按名字列分组合并同名英雄，不按 hero id
+- name: 平均身高
+  expression: superhero.height_cm
+  aggregation: avg
+  note: 标准答案求平均不剔除 0/NULL 行
+calibers:
+- term: percentage 分母
+  kind: term
+  aliases: [percentage, percent, how many percent]
+  options:
+  - label: 主语集合为分母
+    value: 分子=主语∩条件B；分母=仅含主语条件A的全体
+  - label: 条件并入分母
+    value: 分母同时含条件B
+  default: 分子=主语∩条件B；分母=仅含主语条件A的全体
+  settled: true
+  note: 『percent of A who B』B 只进分子不进分母
+- term: 缺失值0口径
+  kind: term
+  aliases: [missing, average height, weight]
+  options:
+  - label: 检测含0
+    value: "缺失检测: col IS NULL OR col = 0"
+  - label: 聚合不过滤
+    value: "AVG/SUM/COUNT 不过滤 0/NULL 行"
+  default: "缺失检测: col IS NULL OR col = 0"
+  settled: true
+  note: 『missing』检测把 0 当缺失；求平均/求和时标准答案不剔除 0/NULL 行
+- term: 极值并列
+  kind: term
+  aliases: [tallest, most, lowest, the fewest]
+  options:
+  - label: 单行
+    value: ORDER BY … LIMIT 1
+  - label: 全部并列
+    value: WHERE col = (SELECT MIN/MAX(col))
+  default: ORDER BY … LIMIT 1
+  settled: true
+  note: 问"谁最X"取单行；要求列出 ID 的题标准答案取全部并列
+- term: 超能力计数粒度
+  kind: term
+  aliases: [super powers, most powers]
+  options:
+  - label: 按名字列
+    value: GROUP BY full_name / superhero_name
+  - label: 按英雄个体
+    value: GROUP BY superhero.id
+  default: GROUP BY full_name / superhero_name
+  settled: true
+  note: 标准答案按名字列分组合并同名英雄
+- term: 颜色名匹配
+  kind: term
+  aliases: [blue eyes, colour, color]
+  options:
+  - label: 精确等号
+    value: colour = 'Blue'（首字母大写）
+  - label: 模糊匹配
+    value: LIKE '%blue%'
+  default: colour = 'Blue'（首字母大写）
+  settled: true
+  note: 颜色枚举值首字母大写，精确等号匹配不用 LIKE

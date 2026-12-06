@@ -1,0 +1,719 @@
+# european_football_2 — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: european_football_2
+models:
+- name: Country
+  table_reference: Country
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for countries
+  - name: name
+    type: varchar
+    note: country name
+- name: League
+  table_reference: League
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for leagues
+  - name: country_id
+    type: integer
+    note: the unique id for countries
+  - name: name
+    type: varchar
+    note: league name；联赛名称。
+- name: Match
+  table_reference: Match
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for matches
+  - name: country_id
+    type: integer
+    note: country id
+  - name: league_id
+    type: integer
+    note: league id
+  - name: season
+    type: varchar
+    note: the season of the match；赛季拼写枚举，如 '2015/2016'。问『the 2016 season』即 season = '2015/2016'。
+  - name: stage
+    type: integer
+    note: the stage of the match
+  - name: date
+    type: varchar
+    note: the date of the match（取值：e.g. 2008-08-17 00:00:00）；比赛日期。
+  - name: match_api_id
+    type: integer
+    note: the id of the match api
+  - name: home_team_api_id
+    type: integer
+    note: the id of the home team api；主队 id，关联 Team.team_api_id。
+  - name: away_team_api_id
+    type: integer
+    note: the id of the away team api；客队 id，关联 Team.team_api_id。
+  - name: home_team_goal
+    type: integer
+    note: the goal of the home team；主队进球数。
+  - name: away_team_goal
+    type: integer
+    note: the goal of the away team；客队进球数。平局（draw）= home_team_goal = away_team_goal。
+  - name: home_player_X1
+    type: integer
+  - name: home_player_X2
+    type: integer
+  - name: home_player_X3
+    type: integer
+  - name: home_player_X4
+    type: integer
+  - name: home_player_X5
+    type: integer
+  - name: home_player_X6
+    type: integer
+  - name: home_player_X7
+    type: integer
+  - name: home_player_X8
+    type: integer
+  - name: home_player_X9
+    type: integer
+  - name: home_player_X10
+    type: integer
+  - name: home_player_X11
+    type: integer
+  - name: away_player_X1
+    type: integer
+  - name: away_player_X2
+    type: integer
+  - name: away_player_X3
+    type: integer
+  - name: away_player_X4
+    type: integer
+  - name: away_player_X5
+    type: integer
+  - name: away_player_X6
+    type: integer
+  - name: away_player_X7
+    type: integer
+  - name: away_player_X8
+    type: integer
+  - name: away_player_X9
+    type: integer
+  - name: away_player_X10
+    type: integer
+  - name: away_player_X11
+    type: integer
+  - name: home_player_Y1
+    type: integer
+  - name: home_player_Y2
+    type: integer
+  - name: home_player_Y3
+    type: integer
+  - name: home_player_Y4
+    type: integer
+  - name: home_player_Y5
+    type: integer
+  - name: home_player_Y6
+    type: integer
+  - name: home_player_Y7
+    type: integer
+  - name: home_player_Y8
+    type: integer
+  - name: home_player_Y9
+    type: integer
+  - name: home_player_Y10
+    type: integer
+  - name: home_player_Y11
+    type: integer
+  - name: away_player_Y1
+    type: integer
+  - name: away_player_Y2
+    type: integer
+  - name: away_player_Y3
+    type: integer
+  - name: away_player_Y4
+    type: integer
+  - name: away_player_Y5
+    type: integer
+  - name: away_player_Y6
+    type: integer
+  - name: away_player_Y7
+    type: integer
+  - name: away_player_Y8
+    type: integer
+  - name: away_player_Y9
+    type: integer
+  - name: away_player_Y10
+    type: integer
+  - name: away_player_Y11
+    type: integer
+  - name: home_player_1
+    type: integer
+  - name: home_player_2
+    type: integer
+  - name: home_player_3
+    type: integer
+  - name: home_player_4
+    type: integer
+  - name: home_player_5
+    type: integer
+  - name: home_player_6
+    type: integer
+  - name: home_player_7
+    type: integer
+  - name: home_player_8
+    type: integer
+  - name: home_player_9
+    type: integer
+  - name: home_player_10
+    type: integer
+  - name: home_player_11
+    type: integer
+  - name: away_player_1
+    type: integer
+  - name: away_player_2
+    type: integer
+  - name: away_player_3
+    type: integer
+  - name: away_player_4
+    type: integer
+  - name: away_player_5
+    type: integer
+  - name: away_player_6
+    type: integer
+  - name: away_player_7
+    type: integer
+  - name: away_player_8
+    type: integer
+  - name: away_player_9
+    type: integer
+  - name: away_player_10
+    type: integer
+  - name: away_player_11
+    type: integer
+  - name: goal
+    type: varchar
+    note: the goal of the match
+  - name: shoton
+    type: varchar
+    note: "the shot on goal of the match（取值：commonsense reasoning: \nA shot on goal is a shot that enters\
+      \ the goal or would have entered the goal if it had not been blocked by the goalkeeper or another\
+      \ defensive player.）"
+  - name: shotoff
+    type: varchar
+    note: the shot off goal of the match, which is the opposite of shot on
+  - name: foulcommit
+    type: varchar
+    note: the fouls occurred in the match
+  - name: card
+    type: varchar
+    note: the cards given in the match
+  - name: cross
+    type: varchar
+    note: Balls sent into the opposition team's area from a wide position in the match
+  - name: corner
+    type: varchar
+    note: Ball goes out of play for a corner kick in the match
+  - name: possession
+    type: varchar
+    note: The duration from a player taking over the ball in the match
+  - name: B365H
+    type: float
+  - name: B365D
+    type: float
+  - name: B365A
+    type: float
+  - name: BWH
+    type: float
+  - name: BWD
+    type: float
+  - name: BWA
+    type: float
+  - name: IWH
+    type: float
+  - name: IWD
+    type: float
+  - name: IWA
+    type: float
+  - name: LBH
+    type: float
+  - name: LBD
+    type: float
+  - name: LBA
+    type: float
+  - name: PSH
+    type: float
+  - name: PSD
+    type: float
+  - name: PSA
+    type: float
+  - name: WHH
+    type: float
+  - name: WHD
+    type: float
+  - name: WHA
+    type: float
+  - name: SJH
+    type: float
+  - name: SJD
+    type: float
+  - name: SJA
+    type: float
+  - name: VCH
+    type: float
+  - name: VCD
+    type: float
+  - name: VCA
+    type: float
+  - name: GBH
+    type: float
+  - name: GBD
+    type: float
+  - name: GBA
+    type: float
+  - name: BSH
+    type: float
+  - name: BSD
+    type: float
+  - name: BSA
+    type: float
+- name: Player
+  table_reference: Player
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for players
+  - name: player_api_id
+    type: integer
+    note: the id of the player api
+  - name: player_name
+    type: varchar
+    note: player name；球员全名（如 'Kevin Berigaud'）。
+  - name: player_fifa_api_id
+    type: integer
+    note: the id of the player fifa api
+  - name: birthday
+    type: varchar
+    note: "the player's birthday（取值：e.g. 1992-02-29 00:00:00 \ncommonsense reasoning: \nPlayer A is older\
+      \ than player B means that A's birthday is earlier than B's）"
+  - name: height
+    type: integer
+    note: the player's height
+  - name: weight
+    type: integer
+    note: the player's weight
+- name: Player_Attributes
+  table_reference: Player_Attributes
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for players
+  - name: player_fifa_api_id
+    type: integer
+    note: the id of the player fifa api
+  - name: player_api_id
+    type: integer
+    note: the id of the player api；球员 id，关联 Player.player_api_id。
+  - name: date
+    type: varchar
+    note: date（取值：e.g. 2016-02-18 00:00:00）；属性快照日期，格式 'YYYY-MM-DD HH:MM:SS'。
+  - name: overall_rating
+    type: integer
+    note: "the overall rating of the player（取值：commonsense reasoning: \nThe rating is between 0-100 which\
+      \ is calculated by FIFA.\n Higher overall rating means the player has a stronger overall strength.）；综合实力评分。"
+  - name: potential
+    type: integer
+    note: "potential of the player（取值：commonsense reasoning: \nThe potential score is between 0-100 which\
+      \ is calculated by FIFA.\n Higher potential score means that the player has more potential）"
+  - name: preferred_foot
+    type: varchar
+    note: the player's preferred foot when attacking（取值：right/ left）
+  - name: attacking_work_rate
+    type: varchar
+    note: "the player's attacking work rate（取值：commonsense reasoning: \n\x95 high: implies that the player\
+      \ is going to be in all of your attack moves\n\x95 medium: implies that the player will select the\
+      \ attack actions he will join in\n\x95 low: remain in his position while the team attacks）"
+  - name: defensive_work_rate
+    type: varchar
+    note: "the player's defensive work rate（取值：commonsense reasoning: \n\x95 high: remain in his position\
+      \ and defense while the team attacks \n\x95 medium: implies that the player will select the defensive\
+      \ actions he will join in\n\x95 low: implies that the player is going to be in all of your attack\
+      \ moves instead of defensing）"
+  - name: crossing
+    type: integer
+    note: "the player's crossing score（取值：commonsense reasoning: \nCross is a long pass into the opponent's\
+      \ goal towards the header of sixth-yard teammate.\n The crossing score is between 0-100 which measures\
+      \ the tendency/frequency of crosses in the box.\n Higher potential score means that the player performs\
+      \ better in crossing actions.）；传中能力值。"
+  - name: finishing
+    type: integer
+    note: the player's finishing rate（取值：0-100 which is calculated by FIFA）
+  - name: heading_accuracy
+    type: integer
+    note: the player's heading accuracy（取值：0-100 which is calculated by FIFA）
+  - name: short_passing
+    type: integer
+    note: the player's short passing score（取值：0-100 which is calculated by FIFA）
+  - name: volleys
+    type: integer
+    note: the player's volley score（取值：0-100 which is calculated by FIFA）
+  - name: dribbling
+    type: integer
+    note: the player's dribbling score（取值：0-100 which is calculated by FIFA）
+  - name: curve
+    type: integer
+    note: the player's curve score（取值：0-100 which is calculated by FIFA）
+  - name: free_kick_accuracy
+    type: integer
+    note: the player's free kick accuracy（取值：0-100 which is calculated by FIFA）
+  - name: long_passing
+    type: integer
+    note: the player's long passing score（取值：0-100 which is calculated by FIFA）
+  - name: ball_control
+    type: integer
+    note: the player's ball control score（取值：0-100 which is calculated by FIFA）
+  - name: acceleration
+    type: integer
+    note: the player's acceleration score（取值：0-100 which is calculated by FIFA）
+  - name: sprint_speed
+    type: integer
+    note: the player's sprint speed（取值：0-100 which is calculated by FIFA）
+  - name: agility
+    type: integer
+    note: the player's agility（取值：0-100 which is calculated by FIFA）
+  - name: reactions
+    type: integer
+    note: the player's reactions score（取值：0-100 which is calculated by FIFA）
+  - name: balance
+    type: integer
+    note: the player's balance score（取值：0-100 which is calculated by FIFA）
+  - name: shot_power
+    type: integer
+    note: the player's shot power（取值：0-100 which is calculated by FIFA）
+  - name: jumping
+    type: integer
+    note: the player's jumping score（取值：0-100 which is calculated by FIFA）
+  - name: stamina
+    type: integer
+    note: the player's stamina score（取值：0-100 which is calculated by FIFA）
+  - name: strength
+    type: integer
+    note: the player's strength score（取值：0-100 which is calculated by FIFA）
+  - name: long_shots
+    type: integer
+    note: the player's long shots score（取值：0-100 which is calculated by FIFA）
+  - name: aggression
+    type: integer
+    note: the player's aggression score（取值：0-100 which is calculated by FIFA）
+  - name: interceptions
+    type: integer
+    note: the player's interceptions score（取值：0-100 which is calculated by FIFA）
+  - name: positioning
+    type: integer
+    note: "the player's \npositioning score（取值：0-100 which is calculated by FIFA）"
+  - name: vision
+    type: integer
+    note: the player's vision score（取值：0-100 which is calculated by FIFA）；视野能力值（0-100）。
+  - name: penalties
+    type: integer
+    note: the player's penalties score（取值：0-100 which is calculated by FIFA）
+  - name: marking
+    type: integer
+    note: the player's markingscore（取值：0-100 which is calculated by FIFA）
+  - name: standing_tackle
+    type: integer
+    note: the player's standing tackle score（取值：0-100 which is calculated by FIFA）
+  - name: sliding_tackle
+    type: integer
+    note: the player's sliding tackle score（取值：0-100 which is calculated by FIFA）
+  - name: gk_diving
+    type: integer
+    note: the player's goalkeep diving score（取值：0-100 which is calculated by FIFA）
+  - name: gk_handling
+    type: integer
+    note: the player's goalkeep diving score（取值：0-100 which is calculated by FIFA）
+  - name: gk_kicking
+    type: integer
+    note: the player's goalkeep kicking score（取值：0-100 which is calculated by FIFA）
+  - name: gk_positioning
+    type: integer
+    note: the player's goalkeep positioning score（取值：0-100 which is calculated by FIFA）
+  - name: gk_reflexes
+    type: integer
+    note: the player's goalkeep reflexes score（取值：0-100 which is calculated by FIFA）
+- name: Team
+  table_reference: Team
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for teams
+  - name: team_api_id
+    type: integer
+    note: the id of the team api
+  - name: team_fifa_api_id
+    type: integer
+    note: the id of the team fifa api
+  - name: team_long_name
+    type: varchar
+    note: the team's long name；球队全名（如 'FC Lorient'）。
+  - name: team_short_name
+    type: varchar
+    note: the team's short name；球队简名。『short name of the football team』即该列。
+- name: Team_Attributes
+  table_reference: Team_Attributes
+  columns:
+  - name: id
+    type: integer
+    note: the unique id for teams
+  - name: team_fifa_api_id
+    type: integer
+    note: the id of the team fifa api
+  - name: team_api_id
+    type: integer
+    note: the id of the team api；球队 id，关联 Team.team_api_id。
+  - name: date
+    type: varchar
+    note: Date（取值：e.g. 2010-02-22 00:00:00）；属性快照日期。
+  - name: buildUpPlaySpeed
+    type: integer
+    note: the speed in which attacks are put together（取值：the score which is between 1-00 to measure the
+      team's attack speed）
+  - name: buildUpPlaySpeedClass
+    type: varchar
+    note: "the speed class（取值：commonsense reasoning: \n\x95 Slow: 1-33\n\x95 Balanced: 34-66\n\x95 Fast:\
+      \ 66-100）"
+  - name: buildUpPlayDribbling
+    type: integer
+    note: the tendency/ frequency of dribbling
+  - name: buildUpPlayDribblingClass
+    type: varchar
+    note: "the dribbling class（取值：commonsense reasoning: \n\x95 Little: 1-33\n\x95 Normal: 34-66\n\x95\
+      \ Lots: 66-100）"
+  - name: buildUpPlayPassing
+    type: integer
+    note: affects passing distance and support from teammates
+  - name: buildUpPlayPassingClass
+    type: varchar
+    note: "the passing class（取值：commonsense reasoning: \n\x95 Short: 1-33\n\x95 Mixed: 34-66\n\x95 Long:\
+      \ 66-100）；组织进攻-传球风格枚举（如 'Short Pass','Mixed','Long Pass'）。"
+  - name: buildUpPlayPositioningClass
+    type: varchar
+    note: A team's freedom of movement in the 1st two thirds of the pitch（取值：Organised / Free Form）
+  - name: chanceCreationPassing
+    type: integer
+    note: Amount of risk in pass decision and run support
+  - name: chanceCreationPassingClass
+    type: varchar
+    note: "the chance creation passing class（取值：commonsense reasoning: \n\x95 Safe: 1-33\n\x95 Normal:\
+      \ 34-66\n\x95 Risky: 66-100）"
+  - name: chanceCreationCrossing
+    type: integer
+    note: The tendency / frequency of crosses into the box
+  - name: chanceCreationCrossingClass
+    type: varchar
+    note: "the chance creation crossing class（取值：commonsense reasoning: \n\x95 Little: 1-33\n\x95 Normal:\
+      \ 34-66\n\x95 Lots: 66-100）"
+  - name: chanceCreationShooting
+    type: integer
+    note: The tendency / frequency of shots taken
+  - name: chanceCreationShootingClass
+    type: varchar
+    note: "the chance creation shooting class（取值：commonsense reasoning: \n\x95 Little: 1-33\n\x95 Normal:\
+      \ 34-66\n\x95 Lots: 66-100）"
+  - name: chanceCreationPositioningClass
+    type: varchar
+    note: "A team\x92s freedom of movement in the final third of the pitch（取值：Organised / Free Form）"
+  - name: defencePressure
+    type: integer
+    note: Affects how high up the pitch the team will start pressuring
+  - name: defencePressureClass
+    type: varchar
+    note: "the defence pressure class（取值：commonsense reasoning: \n\x95 Deep: 1-33\n\x95 Medium: 34-66\n\
+      \x95 High: 66-100）"
+  - name: defenceAggression
+    type: integer
+    note: "Affect the team\x92s approach to tackling the ball possessor"
+  - name: defenceAggressionClass
+    type: varchar
+    note: "the defence aggression class（取值：commonsense reasoning: \n\x95 Contain: 1-33\n\x95 Press: 34-66\n\
+      \x95 Double: 66-100）"
+  - name: defenceTeamWidth
+    type: integer
+    note: Affects how much the team will shift to the ball side
+  - name: defenceTeamWidthClass
+    type: varchar
+    note: "the defence team width class（取值：commonsense reasoning: \n\x95 Narrow: 1-33\n\x95 Normal: 34-66\n\
+      \x95 Wide: 66-100）"
+  - name: defenceDefenderLineClass
+    type: varchar
+    note: Affects the shape and strategy of the defence（取值：Cover/ Offside Trap）
+relationships:
+- name: League__Country
+  left: League
+  right: Country
+  join_keys:
+  - left: country_id
+    right: id
+  cardinality: many_to_one
+- name: Match__Player
+  left: Match
+  right: Player
+  join_keys:
+  - left: away_player_11
+    right: player_api_id
+  - left: away_player_10
+    right: player_api_id
+  - left: away_player_9
+    right: player_api_id
+  - left: away_player_8
+    right: player_api_id
+  - left: away_player_7
+    right: player_api_id
+  - left: away_player_6
+    right: player_api_id
+  - left: away_player_5
+    right: player_api_id
+  - left: away_player_4
+    right: player_api_id
+  - left: away_player_3
+    right: player_api_id
+  - left: away_player_2
+    right: player_api_id
+  - left: away_player_1
+    right: player_api_id
+  - left: home_player_11
+    right: player_api_id
+  - left: home_player_10
+    right: player_api_id
+  - left: home_player_9
+    right: player_api_id
+  - left: home_player_8
+    right: player_api_id
+  - left: home_player_7
+    right: player_api_id
+  - left: home_player_6
+    right: player_api_id
+  - left: home_player_5
+    right: player_api_id
+  - left: home_player_4
+    right: player_api_id
+  - left: home_player_3
+    right: player_api_id
+  - left: home_player_2
+    right: player_api_id
+  - left: home_player_1
+    right: player_api_id
+  cardinality: many_to_one
+- name: Match__Team
+  left: Match
+  right: Team
+  join_keys:
+  - left: away_team_api_id
+    right: team_api_id
+  - left: home_team_api_id
+    right: team_api_id
+  cardinality: many_to_one
+- name: Match__League
+  left: Match
+  right: League
+  join_keys:
+  - left: league_id
+    right: id
+  cardinality: many_to_one
+- name: Match__Country
+  left: Match
+  right: Country
+  join_keys:
+  - left: country_id
+    right: id
+  cardinality: many_to_one
+- name: Player_Attributes__Player
+  left: Player_Attributes
+  right: Player
+  join_keys:
+  - left: player_api_id
+    right: player_api_id
+  - left: player_fifa_api_id
+    right: player_fifa_api_id
+  cardinality: many_to_one
+- name: Team_Attributes__Team
+  left: Team_Attributes
+  right: Team
+  join_keys:
+  - left: team_api_id
+    right: team_api_id
+  - left: team_fifa_api_id
+    right: team_fifa_api_id
+  cardinality: many_to_one
+metrics:
+- name: 球员数
+  expression: Player.id
+  aggregation: count_distinct
+  note: 关联属性表时数人不数快照行
+- name: 属性快照行数
+  expression: Player_Attributes.id
+  aggregation: count
+  note: 全部快照行计入，含同一球员多期
+calibers:
+- term: 属性快照时间
+  kind: time
+  aliases: [crossing, overall rating, finishing, potential]
+  options:
+  - label: 全部快照行
+    value: 不加时间过滤，全部行参评/聚合
+  - label: 最新快照
+    value: ORDER BY date DESC LIMIT 1
+  - label: 指定年份
+    value: SUBSTR(date,1,4) = 'YYYY'
+  default: 不加时间过滤，全部行参评/聚合
+  settled: true
+  note: top 榜按快照行参评，不按人聚合、不取最新快照
+- term: 球员-比赛关联
+  kind: term
+  aliases: [scored goals, players from country]
+  options:
+  - label: 单槽位硬编码
+    value: 仅 join 指定单个 home_player_N / away_player_N
+  - label: 全槽位扫描
+    value: IN (home_player_1..11, away_player_1..11)
+  default: 仅 join 指定单个 home_player_N / away_player_N
+  settled: true
+  note: 『球员进球/参赛/国籍』标准答案只 join 单个首发槽位列，无真实进球语义
+- term: 阈值边界
+  kind: term
+  aliases: [between, over, above, after, and above]
+  options:
+  - label: 闭区间
+    value: BETWEEN a AND b
+  - label: 严格大于
+    value: "> a（over/above/after）"
+  - label: 含端点
+    value: ">=N / <=N（and above/below）"
+  default: BETWEEN a AND b
+  settled: true
+  note: between 双端闭；born after N = 年份 > N；and above/below 含端点
+- term: 年龄
+  kind: time
+  aliases: [years old, age]
+  options:
+  - label: 天数除365
+    value: (JULIANDAY('now') - JULIANDAY(birthday)) / 365
+  - label: 年份差
+    value: STRFTIME('%Y') 相减
+  default: (JULIANDAY('now') - JULIANDAY(birthday)) / 365
+  settled: true
+  note: 年龄口径为天数差除以 365，不用 365.25 或年份差
+- term: 名称匹配
+  kind: term
+  aliases: [league, country, first name]
+  options:
+  - label: 精确等号
+    value: name = 'X'
+  - label: 前缀 LIKE
+    value: first name 类用 LIKE 'X%'
+  default: name = 'X'
+  settled: true
+  note: 联赛/国家名精确等号；『first names are X』= LIKE 'X%'

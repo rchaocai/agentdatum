@@ -1,0 +1,182 @@
+{
+  "seed": 42,
+  "unit_note": "orders.amt in CENTS; order_items.unit_price/refunds.amt/products.price in YUAN",
+  "tables": {
+    "customers": {
+      "columns": [
+        {
+          "name": "cust_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "city",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "level",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP"
+        }
+      ],
+      "row_count": 2000
+    },
+    "products": {
+      "columns": [
+        {
+          "name": "prod_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "cat",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "price",
+          "type": "DOUBLE"
+        }
+      ],
+      "row_count": 500
+    },
+    "orders": {
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "cust_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "amt",
+          "type": "INTEGER"
+        },
+        {
+          "name": "sts",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "pay_channel",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP"
+        }
+      ],
+      "row_count": 20070,
+      "sample_values": {
+        "sts": [
+          "Cancelled",
+          "PAID",
+          "PENDING",
+          "Paid",
+          "paid",
+          "refunded"
+        ],
+        "pay_channel": [
+          "Alipay",
+          "WXPAY",
+          "alipay",
+          "card",
+          "wxpay"
+        ]
+      }
+    },
+    "refunds": {
+      "columns": [
+        {
+          "name": "refund_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "amt",
+          "type": "DOUBLE"
+        },
+        {
+          "name": "reason",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP"
+        }
+      ],
+      "row_count": 1500
+    },
+    "order_items": {
+      "columns": [
+        {
+          "name": "item_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "order_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "prod_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "qty",
+          "type": "INTEGER"
+        },
+        {
+          "name": "unit_price",
+          "type": "DOUBLE"
+        }
+      ],
+      "row_count": 45000
+    },
+    "events": {
+      "columns": [
+        {
+          "name": "cust_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "event_type",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "ts",
+          "type": "TIMESTAMP"
+        }
+      ],
+      "row_count": 200000
+    },
+    "hr_salary": {
+      "columns": [
+        {
+          "name": "emp_id",
+          "type": "INTEGER"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR"
+        },
+        {
+          "name": "salary",
+          "type": "INTEGER"
+        }
+      ],
+      "row_count": 50
+    }
+  }
+}

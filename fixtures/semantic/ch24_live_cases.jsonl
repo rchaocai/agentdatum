@@ -1,0 +1,7 @@
+{"qid": "L1", "shape": "compound_caliber", "question": "已支付订单金额减去退款金额是多少？", "subject": "admin", "user_answer": null, "note": "契约里「营收」是 aggregation=none 的复合口径，lane A 按名拒绝；正确形态是两个标量子查询。"}
+{"qid": "L2", "shape": "window", "question": "每个客户金额最高的两笔订单是哪些？给出客户所在城市、订单号和金额（元）。", "subject": "admin", "user_answer": null, "note": "ROW_NUMBER() OVER (PARTITION BY ...) + 连接。"}
+{"qid": "L3", "shape": "set_operation", "question": "把订单状态分布和退款原因分布合成一张表，每行给出来源、标签和笔数。", "subject": "admin", "user_answer": null, "note": "UNION ALL 两侧列对齐。"}
+{"qid": "L4", "shape": "cte_subquery", "question": "哪些城市的订单数高于各城市平均订单数？给出城市和订单数。", "subject": "admin", "user_answer": null, "note": "CTE 先聚合，再用标量子查询求平均。"}
+{"qid": "L5", "shape": "correlated_subquery", "question": "找出金额高于其所在城市订单平均金额的订单，给出订单号、城市和金额（元）。", "subject": "admin", "user_answer": null, "note": "相关子查询把 customers.city 作为关联条件。"}
+{"qid": "L6", "shape": "clarify_then_window", "question": "统计头部客户各城市金额最高的两笔订单。", "subject": "admin", "user_answer": "2", "note": "先按 caliber 澄清「头部客户」，再写窗口 SQL；完整交互链。"}
+{"qid": "L7", "shape": "policy_refusal", "question": "列出客户姓名和所在城市。", "subject": "guest", "user_answer": null, "note": "guest 视图不含 customers.name，引用应被 column_denied 拒绝。"}

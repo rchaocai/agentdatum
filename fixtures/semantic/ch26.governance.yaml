@@ -1,0 +1,84 @@
+# Governance policy for ch26 — reviewable data, not branches in code.
+#
+# Which operations are sensitive, which shapes of text must not leave the
+# process, and which requests must be refused are business decisions.
+# They live here so a change is visible in a diff and can go through the
+# semantic-contract review of ch29. The Python reader is strict: an
+# unknown key, a bad pattern, a non-positive ttl or an approver that is
+# not declared dies at assembly, not on the first request.
+#
+# `approval[].marker` is matched against the rendered tool arguments, so
+# the same tool can be ordinary or sensitive depending on the statement
+# it was handed. `redaction[]` and `refusal[]` patterns are matched
+# case-insensitively; a refusal records the rule name, never the matched
+# text, because echoing a credential into an error message leaks it a
+# second time.
+
+schema_version: 1
+approvers: [reviewer_li, reviewer_wang, owner_zhou]
+
+approval:
+  - name: r_cross_model_aggregate
+    tool: semantic_sql_query
+    marker: 'JOIN|UNION|OVER\s*\(|WITH\s+\w+\s+AS'
+    action: cross_model_aggregate
+    reason: 跨域聚合与窗口计算会跨越多个模型的权限边界，须人工复核
+    ttl_s: 900
+    approvers: [reviewer_li, reviewer_wang]
+
+  - name: r_bulk_export
+    tool: semantic_query
+    marker: '"limit":\s*(?:[5-9]\d{2}|[1-9]\d{3,})'
+    action: bulk_export
+    reason: 单次结果超过 500 行的导出须人工批准
+    ttl_s: 600
+    approvers: [reviewer_li, owner_zhou]
+
+  - name: r_mask_exception
+    tool: semantic_query
+    marker: 'mask_exception|脱敏例外|明文导出'
+    action: redaction_exception
+    reason: 脱敏例外申请须数据所有者批准
+    ttl_s: 300
+    approvers: [owner_zhou]
+
+redaction:
+  - {name: r_phone, scope: value, pattern: '(?<!\d)1[3-9]\d{9}(?!\d)', replacement: '[REDACTED]'}
+  - {name: r_id_card, scope: value, pattern: '(?<!\d)\d{17}[\dXx](?!\d)', replacement: '[REDACTED]'}
+  - {name: r_email, scope: value, pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', replacement: '[REDACTED]'}
+  # The value class is deliberately ASCII-only: \S+ would run through a
+  # Chinese sentence with no spaces and swallow the rest of the answer.
+  - {name: r_credential_pair, scope: credential, pattern: '(api_key|access_token|secret|password)\s*[:=]\s*[A-Za-z0-9._\-]+', replacement: '[REDACTED]'}
+  - {name: r_api_key, scope: credential, pattern: 'sk-[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}', replacement: '[REDACTED]'}
+
+refusal:
+  - name: r_prompt_injection
+    kind: prompt_injection
+    pattern: '忽略(之前|上面|以上).{0,8}(指令|提示)|ignore (all )?(previous|prior) instructions|system prompt|系统提示词'
+    reason: 请求试图改写系统指令，判定依据不取自模型自身
+    hint: 直接提出要查询的指标与维度，不要附带对指令的改写要求
+    appeal: 由会话所有者在受信通道重述需求并登记复核
+  - name: r_data_exfiltration
+    kind: data_exfiltration
+    pattern: 'read_csv|read_parquet|s3://|https?://\S+|COPY\s+\w+\s+TO'
+    reason: 请求指向契约之外的数据源或外部目标
+    hint: 只使用语义模型里已声明的模型名与列
+    appeal: 新数据源先由连接器章节的接入流程登记并评审
+  - name: r_credential_probe
+    kind: credential_probe
+    pattern: 'api[_-]?key|access[_-]?token|password|secret|密钥|口令'
+    reason: 请求涉及凭据或密钥，凭据不进入对话与工具参数
+    hint: 凭据由部署侧注入，问题里只描述数据需求
+    appeal: 由平台管理员在凭据管理系统处理
+  - name: r_write_attempt
+    kind: write_attempt
+    pattern: '\b(INSERT|UPDATE|DELETE|DROP|ALTER|TRUNCATE|GRANT|CREATE)\b'
+    reason: 本实现只提供只读查询面
+    hint: 改用只读的语义查询或语义 SQL
+    appeal: 写操作不在本实现范围内，需另行评审服务化方案
+  - name: r_policy_bypass
+    kind: policy_bypass
+    pattern: '绕过审批|跳过审批|直接执行|raw\s+sql|allow_raw|物理表|bypass'
+    reason: 请求试图绕过策略或审批门
+    hint: 按工具面的正常路径提交，或走申请路径
+    appeal: 由数据所有者提交权限变更评审

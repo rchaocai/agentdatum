@@ -1,0 +1,1 @@
+{"model": "glm-5.3", "qid": "Q7", "intent": {"metrics": ["客单价"], "dimensions": ["customers.city"]}, "text": "{\"metrics\":[\"客单价\"],\"dimensions\":[\"customers.city\"]}", "status": "compiled", "path": ["orders", "customers"], "recorded_at": "2026-11-14T14:40:04.062811+00:00"}

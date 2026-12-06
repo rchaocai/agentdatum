@@ -1,0 +1,12 @@
+name: events
+table_reference: events
+columns:
+- name: cust_id
+  type: integer
+  note: 客户号，经 events_to_customers 连接
+- name: event_type
+  type: varchar
+  note: 事件类型
+- name: ts
+  type: timestamp
+  note: 事件时间

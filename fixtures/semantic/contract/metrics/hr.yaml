@@ -1,0 +1,6 @@
+domain: hr
+metrics:
+- name: 薪资
+  expression: hr_salary.salary
+  aggregation: avg
+  note: 仅供本章演示整表拒绝；对所有默认主体不可见

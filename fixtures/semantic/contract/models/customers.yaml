@@ -1,0 +1,18 @@
+name: customers
+table_reference: customers
+columns:
+- name: cust_id
+  type: integer
+  note: 客户号，主键
+- name: name
+  type: varchar
+  note: 客户姓名
+- name: city
+  type: varchar
+  note: 所在城市；约 3% 为 NULL，聚合前先剔除
+- name: level
+  type: varchar
+  note: 客户等级，取值 bronze/silver/gold
+- name: created_at
+  type: timestamp
+  note: 注册时间；新增客户按此列归属月份

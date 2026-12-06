@@ -1,0 +1,331 @@
+# student_club — 客户契约（语义 manifest）。
+# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
+# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
+# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
+schema_version: 3
+name: student_club
+models:
+- name: attendance
+  table_reference: attendance
+  columns:
+  - name: link_to_event
+    type: varchar
+    note: The unique identifier of the event which was attended（取值：References the Event table）
+  - name: link_to_member
+    type: varchar
+    note: The unique identifier of the member who attended the event（取值：References the Member table）
+- name: budget
+  table_reference: budget
+  columns:
+  - name: budget_id
+    type: varchar
+    note: A unique identifier for the budget entry
+  - name: category
+    type: varchar
+    note: The area for which the amount is budgeted, such as, advertisement, food, parking；预算类别（如 'Speaker
+      Gifts'）。『spent on speaker gifts』即 category = 'Speaker Gifts'。
+  - name: spent
+    type: float
+    note: The total amount spent in the budgeted category for an event.（取值：the unit is dollar. This is
+      summarized from the Expense table）；该预算已花费金额。
+  - name: remaining
+    type: float
+    note: "A value calculated as the amount budgeted minus the amount spent（取值：the unit is dollar \ncommonsense\
+      \ evidence: If the remaining < 0, it means that the cost has exceeded the budget.）"
+  - name: amount
+    type: integer
+    note: "The amount budgeted for the specified category and event（取值：the unit is dollar \ncommonsense\
+      \ evidence:\nsome computation like: amount = spent + remaining）"
+  - name: event_status
+    type: varchar
+    note: "the status of the event（取值：Closed / Open/ Planning \ncommonsense evidence: \n\x95 Closed: It\
+      \ means that the event is closed. The spent and the remaining won't change anymore.\n\x95 Open:\
+      \ It means that the event is already opened. The spent and the remaining will change with new expenses.\n\
+      \x95 Planning: The event is not started yet but is planning. The spent and the remaining won't change\
+      \ at this stage.）；活动状态（问『status of the event』即该列）。"
+  - name: link_to_event
+    type: varchar
+    note: The unique identifier of the event to which the budget line applies.（取值：References the Event
+      table）
+- name: event
+  table_reference: event
+  columns:
+  - name: event_id
+    type: varchar
+    note: A unique identifier for the event
+  - name: event_name
+    type: varchar
+    note: event name；活动名称（如 'Women's Soccer'）。
+  - name: event_date
+    type: varchar
+    note: The date the event took place or is scheduled to take place（取值：e.g. 2020-03-10T12:00:00）
+  - name: type
+    type: varchar
+    note: The kind of event, such as game, social, election
+  - name: notes
+    type: varchar
+    note: A free text field for any notes about the event
+  - name: location
+    type: varchar
+    note: Address where the event was held or is to be held or the name of such a location
+  - name: status
+    type: varchar
+    note: One of three values indicating if the event is in planning, is opened, or is closed（取值：Open/
+      Closed/ Planning）；活动状态。
+- name: expense
+  table_reference: expense
+  columns:
+  - name: expense_id
+    type: varchar
+    note: unique id of income
+  - name: expense_description
+    type: varchar
+    note: A textual description of what the money was spend for；支出说明（如 'Post Cards, Posters'、'Water, chips,
+      cookies'）。
+  - name: expense_date
+    type: varchar
+    note: The date the expense was incurred（取值：e.g. YYYY-MM-DD）；支出日期，格式 YYYY-MM-DD。
+  - name: cost
+    type: float
+    note: The dollar amount of the expense（取值：the unit is dollar）；支出金额（美元）。
+  - name: approved
+    type: varchar
+    note: A true or false value indicating if the expense was approved（取值：true/ false）
+  - name: link_to_member
+    type: varchar
+    note: The member who incurred the expense
+  - name: link_to_budget
+    type: varchar
+    note: The unique identifier of the record in the Budget table that indicates the expected total expenditure
+      for a given category and event.（取值：References the Budget table）
+- name: income
+  table_reference: income
+  columns:
+  - name: income_id
+    type: varchar
+    note: A unique identifier for each record of income
+  - name: date_received
+    type: varchar
+    note: the date that the fund received
+  - name: amount
+    type: integer
+    note: amount of funds（取值：the unit is dollar）；收入金额（美元）。
+  - name: source
+    type: varchar
+    note: A value indicating where the funds come from such as dues, or the annual university allocation
+  - name: notes
+    type: varchar
+    note: A free-text value giving any needed details about the receipt of funds
+  - name: link_to_member
+    type: varchar
+    note: link to member
+- name: major
+  table_reference: major
+  columns:
+  - name: major_id
+    type: varchar
+    note: A unique identifier for each major
+  - name: major_name
+    type: varchar
+    note: major name
+  - name: department
+    type: varchar
+    note: The name of the department that offers the major
+  - name: college
+    type: varchar
+    note: The name college that houses the department that offers the major；所属学院。『which college』即该列。
+- name: member
+  table_reference: member
+  columns:
+  - name: member_id
+    type: varchar
+    note: unique id of member
+  - name: first_name
+    type: varchar
+    note: member's first name；成员名。全名 = first_name 与 last_name 拼接（如 'Elijah Allen'）。
+  - name: last_name
+    type: varchar
+    note: "member's last name（取值：commonsense evidence: \nfull name is first_name + last_name. e.g. A member's\
+      \ first name is Angela and last name is Sanders. Thus, his/her full name is Angela Sanders.）；成员姓。"
+  - name: email
+    type: varchar
+    note: member's email
+  - name: position
+    type: varchar
+    note: The position the member holds in the club；职位枚举：'President'=会长，'Vice President'=副会长，'Treasurer'=财务，'Member'=普通成员。『vice
+      president』即 position = 'Vice President'。
+  - name: t_shirt_size
+    type: varchar
+    note: 'The size of tee shirt that member wants when shirts are ordered（取值：commonsense evidence: usually
+      the student ordered t-shirt with lager size has bigger body shape）；T 恤尺码枚举：''Medium''/''Small''/''Large''
+      等。'
+  - name: phone
+    type: varchar
+    note: The best telephone at which to contact the member
+  - name: zip
+    type: integer
+    note: the zip code of the member's hometown；居住邮编，关联 zip_code.zip_code。
+  - name: link_to_major
+    type: varchar
+    note: The unique identifier of the major of the member. References the Major table
+- name: zip_code
+  table_reference: zip_code
+  columns:
+  - name: zip_code
+    type: integer
+    note: The ZIP code itself. A five-digit number identifying a US post office.
+  - name: type
+    type: varchar
+    note: "The kind of ZIP code（取值：commonsense evidence: \r\n� Standard: the normal codes with which most\
+      \ people are familiar \r\n� PO Box: zip codes have post office boxes \r\n� Unique: zip codes that\
+      \ are assigned to individual organizations.）"
+  - name: city
+    type: varchar
+    note: The city to which the ZIP pertains；城市名。
+  - name: county
+    type: varchar
+    note: The county to which the ZIP pertains；县名。
+  - name: state
+    type: varchar
+    note: The name of the state to which the ZIP pertains；州名（如 'Illinois'）。
+  - name: short_state
+    type: varchar
+    note: The abbreviation of the state to which the ZIP pertains
+relationships:
+- name: attendance__member
+  left: attendance
+  right: member
+  join_keys:
+  - left: link_to_member
+    right: member_id
+  cardinality: many_to_one
+- name: attendance__event
+  left: attendance
+  right: event
+  join_keys:
+  - left: link_to_event
+    right: event_id
+  cardinality: many_to_one
+- name: budget__event
+  left: budget
+  right: event
+  join_keys:
+  - left: link_to_event
+    right: event_id
+  cardinality: many_to_one
+- name: expense__member
+  left: expense
+  right: member
+  join_keys:
+  - left: link_to_member
+    right: member_id
+  cardinality: many_to_one
+- name: expense__budget
+  left: expense
+  right: budget
+  join_keys:
+  - left: link_to_budget
+    right: budget_id
+  cardinality: many_to_one
+- name: income__member
+  left: income
+  right: member
+  join_keys:
+  - left: link_to_member
+    right: member_id
+  cardinality: many_to_one
+- name: member__zip_code
+  left: member
+  right: zip_code
+  join_keys:
+  - left: zip
+    right: zip_code
+  cardinality: many_to_one
+- name: member__major
+  left: member
+  right: major
+  join_keys:
+  - left: link_to_major
+    right: major_id
+  cardinality: many_to_one
+metrics:
+- name: 出席人次
+  expression: attendance.link_to_event
+  aggregation: count
+  note: 平均出席 = 出席人次 / 有出席的活动数
+- name: 有出席活动数
+  expression: attendance.link_to_event
+  aggregation: count_distinct
+  note: 平均出席的分母，按活动去重
+- name: 支出金额
+  expression: expense.cost
+  aggregation: sum
+  note: 占比分母 = 全表 expense.cost 总额；『paid the most』按成员 SUM
+- name: 预算已花费
+  expression: budget.spent
+  aggregation: sum
+  note: 『spent on X』默认取该列
+- name: 收入金额
+  expression: income.amount
+  aggregation: sum
+  note: 『highest income』按成员×来源 SUM 取 top1
+calibers:
+- term: 活动的 category
+  kind: term
+  aliases: [category of events, category of event]
+  options:
+  - label: 预算类别
+    value: budget.category（经 event→budget 关联）
+  - label: 活动类型
+    value: event.type
+  default: budget.category（经 event→budget 关联）
+  settled: true
+  note: 『活动的 category』标准答案一律取 budget.category，不是 event.type
+- term: 活动类型枚举
+  kind: term
+  aliases: [meetings, fundraisers, guest speaker]
+  options:
+  - label: 会议
+    value: event.type = 'Meeting'
+  - label: 筹款
+    value: event.type = 'Fundraiser'
+  - label: 嘉宾演讲
+    value: event.type = 'Guest Speaker'
+  default: event.type = 'Meeting'
+  settled: true
+  note: event.type 实际枚举为 Meeting/Fundraiser/Guest Speaker，等值匹配
+- term: 预算类别枚举
+  kind: term
+  aliases: [advertising, speaker gifts, parking]
+  options:
+  - label: 广告
+    value: budget.category = 'Advertisement'
+  - label: 演讲礼品
+    value: budget.category = 'Speaker Gifts'
+  - label: 停车
+    value: budget.category = 'Parking'
+  default: budget.category = 'Advertisement'
+  settled: true
+  note: 题面 Advertising 对应库值 'Advertisement'，按库值等值匹配
+- term: 金额占比分母
+  kind: term
+  aliases: [percentage of the cost]
+  options:
+  - label: 全体支出总额
+    value: 条件金额 * 100 / 全表 SUM(expense.cost)
+  - label: 事件数
+    value: 按活动计数
+  default: 条件金额 * 100 / 全表 SUM(expense.cost)
+  settled: true
+  note: 金额占比分母为全表支出总额，不含条件
+- term: 花费金额口径
+  kind: term
+  aliases: [spent, spend the most]
+  options:
+  - label: 预算已花费列
+    value: budget.spent
+  - label: 逐笔合计
+    value: SUM(expense.cost)
+  default: budget.spent
+  settled: false
+  note: 『spent on X』标准答案取 budget.spent，但『paid/spend the most』又按 SUM(expense.cost)，两处冲突待裁

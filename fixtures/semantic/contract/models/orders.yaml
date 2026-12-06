@@ -1,0 +1,25 @@
+name: orders
+table_reference: orders
+columns:
+- name: order_id
+  type: integer
+  note: 订单号，主键；一单一行
+- name: cust_id
+  type: integer
+  note: 下单客户号，经 orders_to_customers 连接
+- name: amt
+  type: integer
+  note: 订单金额，单位为分
+- name: amt_yuan
+  type: float
+  expression: amt / 100.0
+  note: 订单金额折元；以元计的指标一律用本列
+- name: sts
+  type: varchar
+  note: 订单状态；取值大小写混杂（paid/Paid/PAID/refunded/PENDING/Cancelled），判定一律 lower(sts)
+- name: pay_channel
+  type: varchar
+  note: 支付渠道；取值大小写混杂（alipay/Alipay/wxpay/WXPAY/card），分组前先 lower
+- name: created_at
+  type: timestamp
+  note: 下单时间

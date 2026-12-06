@@ -1,0 +1,11 @@
+{"qid": "R01", "metrics": ["订单数"], "models": ["orders", "customers"], "tier": "core", "note": "lane A 的订单数按城市分组；指标表达式或 orders/customers 变化都要重新执行"}
+{"qid": "R02", "metrics": ["销售额"], "models": ["order_items", "products"], "tier": "core", "note": "跨模型路径与计算列展开"}
+{"qid": "R03", "metrics": [], "models": ["customers"], "tier": "boundary", "note": "CTE 与窗口函数；不经过指标定义"}
+{"qid": "R04", "metrics": [], "models": ["orders", "customers"], "tier": "core", "note": "两聚合共享连接路径；直接引用契约模型列"}
+{"qid": "R05", "metrics": [], "models": ["orders", "refunds"], "tier": "core", "note": "集合运算覆盖 UNION 两侧"}
+{"qid": "R06", "metrics": [], "models": ["customers", "orders"], "tier": "boundary", "note": "相关子查询由真实 binder 解析"}
+{"qid": "R07", "metrics": ["薪资"], "models": ["hr_salary"], "tier": "guard", "note": "表级 deny 的拒绝类哨兵"}
+{"qid": "R08", "metrics": [], "models": ["customers"], "tier": "guard", "note": "列级 deny，主体 guest"}
+{"qid": "R09", "metrics": [], "models": ["customers"], "tier": "guard", "note": "mask 列参与聚合的拒绝类哨兵"}
+{"qid": "R10", "metrics": ["营收"], "models": ["orders", "refunds"], "tier": "guard", "note": "复合口径在 lane A 按名拒绝"}
+{"qid": "R11", "metrics": [], "models": ["orders", "refunds"], "tier": "core", "note": "两个独立折叠再相减；R10 的 lane B 对照"}

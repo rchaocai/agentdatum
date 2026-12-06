@@ -1,0 +1,17 @@
+{"type": "meta", "origin": "authored-placeholder", "model": null, "recorded_at": null, "qids": ["ok", "default", "settled", "restated", "ungrounded", "schema", "offslot"], "note": "占位剧本（agent 模式，ch23）：ok/default 是澄清回合后的两条执行轨迹，settled 是不提问的默认口径轨迹，restated/ungrounded 是答案边界被打回与终止的两条轨迹，schema 是无结果集的探索轨迹（答案数字来自模型面，不写槽位），offslot 是 grounding 关闭时验证槽位出口清洗的轨迹。全部为脚本化记录，非模型采样；终答数字一律写成结果集槽位。"}
+{"type": "turn", "qid": "ok", "text": "", "tool_uses": [{"id": "ok.t1", "name": "semantic_query", "args": {"metrics": ["销售额"], "dimensions": ["products.cat"]}}]}
+{"type": "turn", "qid": "ok", "text": "已按用户确认的销售额口径按类目汇总；第一个类目 {c1} 元，第二个类目 {c2} 元。\n\n```sql\nSELECT p.cat, SUM(oi.qty * oi.unit_price) FROM order_items AS oi INNER JOIN products AS p ON oi.prod_id = p.prod_id GROUP BY p.cat\n```"}
+{"type": "turn", "qid": "default", "text": "", "tool_uses": [{"id": "d.t1", "name": "semantic_query", "args": {"metrics": ["订单数"], "dimensions": ["customers.city"]}}]}
+{"type": "turn", "qid": "default", "text": "按默认口径（按订单数）返回各城市订单数；首个城市 {c1} 单。\n\n```sql\nSELECT c.city, COUNT(o.order_id) FROM orders AS o INNER JOIN customers AS c ON o.cust_id = c.cust_id GROUP BY c.city\n```"}
+{"type": "turn", "qid": "settled", "text": "", "tool_uses": [{"id": "s.t1", "name": "semantic_query", "args": {"metrics": ["订单数"], "dimensions": ["customers.city"]}}]}
+{"type": "turn", "qid": "settled", "text": "按近 30 天口径，首个城市 {c1} 单。\n\n```sql\nSELECT c.city, COUNT(o.order_id) FROM orders AS o INNER JOIN customers AS c ON o.cust_id = c.cust_id GROUP BY c.city\n```"}
+{"type": "turn", "qid": "restated", "text": "", "tool_uses": [{"id": "r.t1", "name": "semantic_query", "args": {"metrics": ["订单数"], "dimensions": ["customers.city"]}}]}
+{"type": "turn", "qid": "restated", "text": "合计 22 单。"}
+{"type": "turn", "qid": "restated", "text": "首个城市 {c1} 单。"}
+{"type": "turn", "qid": "ungrounded", "text": "", "tool_uses": [{"id": "u.t1", "name": "semantic_query", "args": {"metrics": ["订单数"], "dimensions": ["customers.city"]}}]}
+{"type": "turn", "qid": "ungrounded", "text": "合计 22 单。"}
+{"type": "turn", "qid": "ungrounded", "text": "合计 22 单。"}
+{"type": "turn", "qid": "schema", "text": "", "tool_uses": [{"id": "sc.t1", "name": "get_schema", "args": {}}]}
+{"type": "turn", "qid": "schema", "text": "语义面共有 7 个模型、5 个指标与 2 条已声明关系，写查询前可再指定模型细看。"}
+{"type": "turn", "qid": "offslot", "text": "", "tool_uses": [{"id": "o.t1", "name": "semantic_query", "args": {"metrics": ["订单数"], "dimensions": ["customers.city"]}}]}
+{"type": "turn", "qid": "offslot", "text": "首个城市 {c1} 单，未知 {c9}。"}

@@ -1,0 +1,250 @@
+# Southwind Mall — the semantic manifest with policies and calibers (ch23).
+#
+# The file is the source; the Python objects are derived. That is the
+# same discipline the glossary and the memory store follow: reviewable
+# in a diff, versioned with the code, never edited by hand at runtime.
+#
+# What changed versus glossary.yaml is not the facts — 营收 is still
+# paid orders minus refunds — but their form: every fact here has an
+# address (model.column), a type family, and a declared relationship to
+# every other fact, so a program can check it and a compiler can be
+# made to consume it. The glossary stays in the repo on purpose: it is
+# the control arm of the comparison, not a leftover.
+#
+# ch22 added hr_salary and the policies section to a dedicated copy:
+# a rule needs an address to name, and an explainable refusal needs a
+# rule. ch23 adds calibers on the same principle — which terms have two
+# honest readings, and which reading applies when the user stays silent,
+# are facts about the domain, not wording the model should improvise.
+# Each chapter keeps its own copy: the strict YAML readers of ch17..ch22
+# reject keys they do not know, and their judgement denominators must
+# not move when a later chapter extends the contract.
+#
+# Conventions:
+#   - Column types are the contract's families (integer/float/varchar/
+#     timestamp/...), not DuckDB spellings; the validator maps between
+#     the two worlds.
+#   - Metric expressions reference 模型.列, never a bare physical name;
+#     filters live inside the expression (CASE WHEN), so the caliber
+#     travels with the metric.
+#   - A calculated column (expression present) is contract-side only;
+#     it never needs a physical column to exist.
+
+schema_version: 3
+name: southwind
+
+models:
+  - name: customers
+    table_reference: customers
+    columns:
+      - {name: cust_id, type: integer, note: 客户号，主键}
+      - {name: name, type: varchar, note: 客户姓名}
+      - {name: city, type: varchar, note: 所在城市；约 3% 为 NULL，聚合前先剔除}
+      - {name: level, type: varchar, note: 客户等级，取值 bronze/silver/gold}
+      - {name: created_at, type: timestamp, note: 注册时间；新增客户按此列归属月份}
+
+  - name: orders
+    table_reference: orders
+    columns:
+      - {name: order_id, type: integer, note: 订单号，主键；一单一行}
+      - {name: cust_id, type: integer, note: 下单客户号，经 orders_to_customers 连接}
+      - {name: amt, type: integer, note: 订单金额，单位为分}
+      - {name: amt_yuan, type: float, expression: "amt / 100.0", note: 订单金额折元；以元计的指标一律用本列}
+      - {name: sts, type: varchar, note: 订单状态；取值大小写混杂（paid/Paid/PAID/refunded/PENDING/Cancelled），判定一律 lower(sts)}
+      - {name: pay_channel, type: varchar, note: 支付渠道；取值大小写混杂（alipay/Alipay/wxpay/WXPAY/card），分组前先 lower}
+      - {name: created_at, type: timestamp, note: 下单时间}
+
+  - name: refunds
+    table_reference: refunds
+    columns:
+      - {name: refund_id, type: integer, note: 退款单号，主键}
+      - {name: order_id, type: integer, note: 原订单号，经 refunds_to_orders 连接}
+      - {name: amt, type: float, note: 退款金额，单位已是元（与 orders.amt 的分不同）}
+      - {name: reason, type: varchar, note: 退款原因}
+      - {name: created_at, type: timestamp, note: 退款时间；营收口径按此列归属月份}
+
+  - name: products
+    table_reference: products
+    columns:
+      - {name: prod_id, type: integer, note: 商品号，主键}
+      - {name: name, type: varchar, note: 商品名}
+      - {name: cat, type: varchar, note: 类目}
+      - {name: price, type: float, note: 商品定价}
+
+  - name: order_items
+    table_reference: order_items
+    columns:
+      - {name: item_id, type: integer, note: 明细号，主键}
+      - {name: order_id, type: integer, note: 订单号，经 order_items_to_orders 连接}
+      - {name: prod_id, type: integer, note: 商品号，经 order_items_to_products 连接}
+      - {name: qty, type: integer, note: 购买数量}
+      - {name: unit_price, type: float, note: 成交单价}
+
+  - name: events
+    table_reference: events
+    columns:
+      - {name: cust_id, type: integer, note: 客户号，经 events_to_customers 连接}
+      - {name: event_type, type: varchar, note: 事件类型}
+      - {name: ts, type: timestamp, note: 事件时间}
+
+  # Declared so a table policy can name it. Declaring a protected model
+  # is not granting access: p_salary_table below denies it to every
+  # subject in the default agent domain.
+  - name: hr_salary
+    table_reference: hr_salary
+    columns:
+      - {name: emp_id, type: integer, note: 员工号，主键}
+      - {name: name, type: varchar, note: 员工姓名}
+      - {name: salary, type: integer, note: 月薪，单位元}
+
+relationships:
+  - name: orders_to_customers
+    left: orders
+    right: customers
+    join_keys: [{left: cust_id, right: cust_id}]
+    cardinality: many_to_one
+  - name: refunds_to_orders
+    left: refunds
+    right: orders
+    join_keys: [{left: order_id, right: order_id}]
+    cardinality: many_to_one
+  - name: order_items_to_orders
+    left: order_items
+    right: orders
+    join_keys: [{left: order_id, right: order_id}]
+    cardinality: many_to_one
+  - name: order_items_to_products
+    left: order_items
+    right: products
+    join_keys: [{left: prod_id, right: prod_id}]
+    cardinality: many_to_one
+  - name: events_to_customers
+    left: events
+    right: customers
+    join_keys: [{left: cust_id, right: cust_id}]
+    cardinality: many_to_one
+
+metrics:
+  - name: 营收
+    expression: "sum(CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan ELSE 0 END) - sum(refunds.amt)"
+    aggregation: none
+    allowed_dimensions: [orders.created_at]
+    note: 流入钱；已支付订单金额（元）减退款金额（元），与销售额不同
+  - name: 销售额
+    expression: order_items.qty * order_items.unit_price
+    aggregation: sum
+    allowed_dimensions: [products.cat, orders.created_at]
+    note: 成交额；不区分支付状态、不减退款
+  - name: 销量
+    expression: order_items.qty
+    aggregation: sum
+    allowed_dimensions: [products.cat]
+    note: 售出件数
+  - name: 客单价
+    expression: "CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan END"
+    aggregation: avg
+    allowed_dimensions: [customers.city, orders.pay_channel]
+    note: 已支付订单金额（元）/已支付订单数；orders 一单一行，avg 即客单价
+  - name: 活跃客户数
+    expression: "CASE WHEN lower(orders.sts) = 'paid' THEN orders.cust_id END"
+    aggregation: count_distinct
+    allowed_dimensions: [orders.created_at]
+    note: 当月至少一条已支付订单的客户数
+  - name: 退款率
+    expression: "CASE WHEN lower(orders.sts) = 'refunded' THEN 1.0 ELSE 0.0 END"
+    aggregation: avg
+    allowed_dimensions: [products.cat]
+    note: 退款状态订单占比；按类目统计需经 order_items 到 products
+  - name: 新增客户数
+    expression: customers.cust_id
+    aggregation: count
+    allowed_dimensions: [customers.created_at]
+    note: 注册时间落在统计期内的客户数
+  - name: 订单数
+    expression: orders.order_id
+    aggregation: count
+    allowed_dimensions: [orders.created_at, orders.pay_channel, customers.city, customers.name]
+    note: 按状态的过滤写在查询侧，不固化进本指标；customers.name 维度仅供本章演示列级策略
+  - name: 薪资
+    expression: hr_salary.salary
+    aggregation: avg
+    note: 仅供本章演示整表拒绝；对所有默认主体不可见
+
+views:
+  - name: 月度营收走势
+    query_ref: Q15
+    note: 近六个月每月营收，已通过判定器
+  - name: 类目销量销售额对比
+    query_ref: Q13
+    note: 各类目销量、销售额与排名，已通过判定器
+
+# subject "*" applies to every subject in the default agent domain.
+# A rule without a matching subject never fires, and a rule whose
+# predicate cannot be bound is a refusal rather than a skipped filter.
+policies:
+  - name: p_salary_table
+    kind: table
+    subject: "*"
+    model: hr_salary
+    note: 薪资表对默认主体全域不可见；显式声明使拒绝可解释
+  - name: p_east_region
+    kind: row
+    subject: analyst_east
+    model: orders
+    predicate: "customers.city = @city"
+    note: 地区分析师只能看本地区客户关联的订单；谓词列需出现在连接路径上
+  - name: p_guest_scope
+    kind: row
+    subject: guest
+    model: orders
+    predicate: "orders.amt <= 10000"
+    note: 访客只能看小额订单（金额单位为分）；不含主体属性，用于演示固定谓词
+  - name: p_name_mask
+    kind: column
+    subject: analyst_east
+    column: customers.name
+    action: mask
+    note: 投影标签替换为常量；参与聚合或过滤时拒绝
+  - name: p_name_deny
+    kind: column
+    subject: guest
+    column: customers.name
+    action: deny
+    note: 访客不可引用客户姓名
+
+
+# Calibers: declared ambiguities. `settled: true` means the domain has
+# ONE agreed reading: the question is not asked, the default is applied
+# and the answer labels the assumption. Otherwise the detector asks,
+# and `default` is only the fallback when the user declines to choose —
+# guessing between two metrics is exactly the failure this chapter
+# removes. `value` for a term caliber is checked at assembly to be a
+# declared metric, so every selectable answer compiles. `value` for a
+# time caliber is a positive day count.
+calibers:
+  - term: 头部用户
+    kind: term
+    aliases: [头部客户, 高价值客户, top]
+    options:
+      - label: 按销售额
+        value: 销售额
+        description: 成交总额（GMV），按 order_items.qty * unit_price 汇总，单位为元
+      - label: 按订单数
+        value: 订单数
+        description: 订单笔数，按 orders.order_id 计数
+    default: 订单数
+    note: 契约里没有「头部用户」指标；两种读法都指向可独立聚合的已声明指标，必须问；答非所问时按订单数降级并标注假设
+
+  - term: 最近
+    kind: time
+    aliases: [近期]
+    options:
+      - label: 近 7 天
+        value: "7"
+        description: 统计窗口为最近 7 天
+      - label: 近 30 天
+        value: "30"
+        description: 统计窗口为最近 30 天
+    default: "30"
+    settled: true
+    note: 业务已约定唯一窗口 30 天；不问，答案必须标注按近 30 天口径

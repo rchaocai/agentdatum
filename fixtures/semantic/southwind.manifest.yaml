@@ -1,0 +1,158 @@
+# Southwind Mall — the semantic manifest (ch17).
+#
+# The file is the source; the Python objects are derived. That is the
+# same discipline the glossary and the memory store follow: reviewable
+# in a diff, versioned with the code, never edited by hand at runtime.
+#
+# What changed versus glossary.yaml is not the facts — 营收 is still
+# paid orders minus refunds — but their form: every fact here has an
+# address (model.column), a type family, and a declared relationship to
+# every other fact, so a program can check it and a compiler can be
+# made to consume it. The glossary stays in the repo on purpose: it is
+# the control arm of the comparison, not a leftover.
+#
+# Conventions:
+#   - Column types are the contract's families (integer/float/varchar/
+#     timestamp/...), not DuckDB spellings; the validator maps between
+#     the two worlds.
+#   - Metric expressions reference 模型.列, never a bare physical name;
+#     filters live inside the expression (CASE WHEN), so the caliber
+#     travels with the metric.
+#   - A calculated column (expression present) is contract-side only;
+#     it never needs a physical column to exist.
+#   - hr_salary is deliberately absent: the contract is also a
+#     whitelist, and what it does not contain is not supplied.
+
+schema_version: 1
+name: southwind
+
+models:
+  - name: customers
+    table_reference: customers
+    columns:
+      - {name: cust_id, type: integer, note: 客户号，主键}
+      - {name: name, type: varchar, note: 客户姓名}
+      - {name: city, type: varchar, note: 所在城市；约 3% 为 NULL，聚合前先剔除}
+      - {name: level, type: varchar, note: 客户等级，取值 bronze/silver/gold}
+      - {name: created_at, type: timestamp, note: 注册时间；新增客户按此列归属月份}
+
+  - name: orders
+    table_reference: orders
+    columns:
+      - {name: order_id, type: integer, note: 订单号，主键；一单一行}
+      - {name: cust_id, type: integer, note: 下单客户号，经 orders_to_customers 连接}
+      - {name: amt, type: integer, note: 订单金额，单位为分}
+      - {name: amt_yuan, type: float, expression: "amt / 100.0", note: 订单金额折元；以元计的指标一律用本列}
+      - {name: sts, type: varchar, note: 订单状态；取值大小写混杂（paid/Paid/PAID/refunded/PENDING/Cancelled），判定一律 lower(sts)}
+      - {name: pay_channel, type: varchar, note: 支付渠道；取值大小写混杂（alipay/Alipay/wxpay/WXPAY/card），分组前先 lower}
+      - {name: created_at, type: timestamp, note: 下单时间}
+
+  - name: refunds
+    table_reference: refunds
+    columns:
+      - {name: refund_id, type: integer, note: 退款单号，主键}
+      - {name: order_id, type: integer, note: 原订单号，经 refunds_to_orders 连接}
+      - {name: amt, type: float, note: 退款金额，单位已是元（与 orders.amt 的分不同）}
+      - {name: reason, type: varchar, note: 退款原因}
+      - {name: created_at, type: timestamp, note: 退款时间；营收口径按此列归属月份}
+
+  - name: products
+    table_reference: products
+    columns:
+      - {name: prod_id, type: integer, note: 商品号，主键}
+      - {name: name, type: varchar, note: 商品名}
+      - {name: cat, type: varchar, note: 类目}
+      - {name: price, type: float, note: 商品定价}
+
+  - name: order_items
+    table_reference: order_items
+    columns:
+      - {name: item_id, type: integer, note: 明细号，主键}
+      - {name: order_id, type: integer, note: 订单号，经 order_items_to_orders 连接}
+      - {name: prod_id, type: integer, note: 商品号，经 order_items_to_products 连接}
+      - {name: qty, type: integer, note: 购买数量}
+      - {name: unit_price, type: float, note: 成交单价}
+
+  - name: events
+    table_reference: events
+    columns:
+      - {name: cust_id, type: integer, note: 客户号，经 events_to_customers 连接}
+      - {name: event_type, type: varchar, note: 事件类型}
+      - {name: ts, type: timestamp, note: 事件时间}
+
+relationships:
+  - name: orders_to_customers
+    left: orders
+    right: customers
+    join_keys: [{left: cust_id, right: cust_id}]
+    cardinality: many_to_one
+  - name: refunds_to_orders
+    left: refunds
+    right: orders
+    join_keys: [{left: order_id, right: order_id}]
+    cardinality: many_to_one
+  - name: order_items_to_orders
+    left: order_items
+    right: orders
+    join_keys: [{left: order_id, right: order_id}]
+    cardinality: many_to_one
+  - name: order_items_to_products
+    left: order_items
+    right: products
+    join_keys: [{left: prod_id, right: prod_id}]
+    cardinality: many_to_one
+  - name: events_to_customers
+    left: events
+    right: customers
+    join_keys: [{left: cust_id, right: cust_id}]
+    cardinality: many_to_one
+
+metrics:
+  - name: 营收
+    expression: "sum(CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan ELSE 0 END) - sum(refunds.amt)"
+    aggregation: none
+    allowed_dimensions: [orders.created_at]
+    note: 流入钱；已支付订单金额（元）减退款金额（元），与销售额不同
+  - name: 销售额
+    expression: order_items.qty * order_items.unit_price
+    aggregation: sum
+    allowed_dimensions: [products.cat, orders.created_at]
+    note: 成交额；不区分支付状态、不减退款
+  - name: 销量
+    expression: order_items.qty
+    aggregation: sum
+    allowed_dimensions: [products.cat]
+    note: 售出件数
+  - name: 客单价
+    expression: "CASE WHEN lower(orders.sts) = 'paid' THEN orders.amt_yuan END"
+    aggregation: avg
+    allowed_dimensions: [customers.city, orders.pay_channel]
+    note: 已支付订单金额（元）/已支付订单数；orders 一单一行，avg 即客单价
+  - name: 活跃客户数
+    expression: "CASE WHEN lower(orders.sts) = 'paid' THEN orders.cust_id END"
+    aggregation: count_distinct
+    allowed_dimensions: [orders.created_at]
+    note: 当月至少一条已支付订单的客户数
+  - name: 退款率
+    expression: "CASE WHEN lower(orders.sts) = 'refunded' THEN 1.0 ELSE 0.0 END"
+    aggregation: avg
+    allowed_dimensions: [products.cat]
+    note: 退款状态订单占比；按类目统计需经 order_items 到 products
+  - name: 新增客户数
+    expression: customers.cust_id
+    aggregation: count
+    allowed_dimensions: [customers.created_at]
+    note: 注册时间落在统计期内的客户数
+  - name: 订单数
+    expression: orders.order_id
+    aggregation: count
+    allowed_dimensions: [orders.created_at, orders.pay_channel, customers.city]
+    note: 按状态的过滤写在查询侧，不固化进本指标
+
+views:
+  - name: 月度营收走势
+    query_ref: Q15
+    note: 近六个月每月营收，已通过判定器
+  - name: 类目销量销售额对比
+    query_ref: Q13
+    note: 各类目销量、销售额与排名，已通过判定器
