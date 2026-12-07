@@ -1,0 +1,314 @@
+# financial.serve — 产品服务面契约（由 financial.yaml 派生，勿手改）。
+# 生成：load_manifest(financial.yaml) -> 去 calibers/policies -> manifest_to_dict。
+# 原因：产品装配校验要求 term 口径的选项指向已声明的指标，而 BIRD 契约
+# 不含 curated 指标，bench 评测面的口径选项（SQL 条件描述）在产品面
+# 无法编译；bird_semantic 形态的工具面也不含 clarify。枚举等口径事实
+# 已在列注记（evidence）中保留。
+schema_version: 3
+schema_version: 3
+name: financial
+models:
+- name: account
+  table_reference: account
+  columns:
+  - name: account_id
+    type: integer
+    note: the id of the account
+  - name: district_id
+    type: integer
+    note: location of branch；账户开户支行所在地区编号，关联 district 表。
+  - name: frequency
+    type: varchar
+    note: frequency of the acount；对账单频率枚举：'POPLATEK MESICNE'=按月发放，'POPLATEK TYDNE'=按周发放，'POPLATEK PO OBCICH'=发放后即取。
+  - name: date
+    type: date
+    note: the creation date of the account（取值：in the form YYMMDD）
+- name: card
+  table_reference: card
+  columns:
+  - name: card_id
+    type: integer
+    note: id number of credit card
+  - name: disp_id
+    type: integer
+    note: disposition id
+  - name: type
+    type: varchar
+    note: "type of credit card（取值：\"junior\": junior class of credit card; \n\"classic\": standard class\
+      \ of credit card; \n\"gold\": high-level credit card）；卡等级枚举：'gold'=金卡（高级卡），'classic'=普通卡，'junior'=青年卡。问『高级卡』即\
+      \ type = 'gold'。"
+  - name: issued
+    type: date
+    note: the date when the credit card issued（取值：in the form YYMMDD）；发卡日期。『1998 年之前发放』即 issued < '1998-01-01'。
+- name: client
+  table_reference: client
+  columns:
+  - name: client_id
+    type: integer
+    note: the unique number
+  - name: gender
+    type: varchar
+    note: "取值：F：female \nM：male；枚举：'M'=男性，'F'=女性。问『男性客户』即 gender = 'M'。"
+  - name: birth_date
+    type: date
+    note: birth date；出生日期。
+  - name: district_id
+    type: integer
+    note: location of branch
+- name: disp
+  table_reference: disp
+  columns:
+  - name: disp_id
+    type: integer
+    note: unique number of identifying this row of record
+  - name: client_id
+    type: integer
+    note: id number of client
+  - name: account_id
+    type: integer
+    note: id number of account
+  - name: type
+    type: varchar
+    note: 'type of disposition（取值："OWNER" : "USER" : "DISPONENT"
+
+      commonsense evidence:
+
+      the account can only have the right to issue permanent orders or apply for loans）；账户处置角色枚举：''OWNER''=账户所有者，''USER''=获授权使用者。'
+- name: district
+  table_reference: district
+  columns:
+  - name: district_id
+    type: integer
+    note: location of branch
+  - name: A2
+    type: varchar
+    note: district_name；地区（district）名称。
+  - name: A3
+    type: varchar
+    note: region；大区（region）名称。『南波希米亚』等地区名在 A3 匹配。
+  - name: A4
+    type: varchar
+    note: 居民数量（inhabitants）。『居民最多的分支』按 A4 取最大。
+  - name: A5
+    type: varchar
+    note: municipality < district < region
+  - name: A6
+    type: varchar
+    note: municipality < district < region
+  - name: A7
+    type: varchar
+    note: municipality < district < region
+  - name: A8
+    type: integer
+    note: municipality < district < region
+  - name: A9
+    type: integer
+    note: 取值：not useful
+  - name: A10
+    type: float
+    note: ratio of urban inhabitants
+  - name: A11
+    type: integer
+    note: average salary
+  - name: A12
+    type: float
+    note: unemployment rate 1995
+  - name: A13
+    type: float
+    note: unemployment rate 1996
+  - name: A14
+    type: integer
+    note: no. of entrepreneurs per 1000 inhabitants
+  - name: A15
+    type: integer
+    note: no. of committed crimes 1995
+  - name: A16
+    type: integer
+    note: no. of committed crimes 1996
+- name: loan
+  table_reference: loan
+  columns:
+  - name: loan_id
+    type: integer
+    note: the id number identifying the loan data
+  - name: account_id
+    type: integer
+    note: the id number identifying the account
+  - name: date
+    type: date
+    note: the date when the loan is approved
+  - name: amount
+    type: integer
+    note: approved amount（取值：unit：US dollar）
+  - name: duration
+    type: integer
+    note: loan duration（取值：unit：month）
+  - name: payments
+    type: float
+    note: monthly payments（取值：unit：month）；月还款额。
+  - name: status
+    type: varchar
+    note: repayment status（取值：'A' stands for contract finished, no problems; 'B' stands for contract finished,
+      loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client
+      in debt）；合同状态枚举：'C'=合同履行中，'D'=合同履行中但客户欠款，'A'=已正常结清，'B'=已违约结清。『still running / running contract』=
+      status IN ('C','D')；『no issue』='C'；『in debt』='D'。
+- name: order
+  table_reference: order
+  columns:
+  - name: order_id
+    type: integer
+    note: identifying the unique order
+  - name: account_id
+    type: integer
+    note: id number of account
+  - name: bank_to
+    type: varchar
+    note: bank of the recipient
+  - name: account_to
+    type: integer
+    note: account of the recipient（取值：each bank has unique two-letter code）
+  - name: amount
+    type: float
+    note: debited amount
+  - name: k_symbol
+    type: varchar
+    note: 'purpose of the payment（取值："POJISTNE" stands for insurance payment
+
+      "SIPO" stands for household payment
+
+      "LEASING" stands for leasing
+
+      "UVER" stands for loan payment）；支付科目枚举：''SIPO''=家庭缴费（household payment），''UVER''=贷款还款，''POJISTNE''=保险费，''LEASING''=租赁。'
+- name: trans
+  table_reference: trans
+  columns:
+  - name: trans_id
+    type: integer
+    note: transaction id
+  - name: account_id
+    type: integer
+  - name: date
+    type: date
+    note: date of transaction
+  - name: type
+    type: varchar
+    note: '+/- transaction（取值："PRIJEM" stands for credit
+
+      "VYDAJ" stands for withdrawal）；交易方向枚举：''VYDAJ''=支出，''PRIJEM''=收入。'
+  - name: operation
+    type: varchar
+    note: 'mode of transaction（取值："VYBER KARTOU": credit card withdrawal
+
+      "VKLAD": credit in cash
+
+      "PREVOD Z UCTU" :collection from another bank
+
+      "VYBER": withdrawal in cash
+
+      "PREVOD NA UCET": remittance to another bank）；交易方式枚举：''VYBER KARTOU''=刷卡，''VKLAD''=存入，''PREVOD''=转账，''VYBER''=取现。'
+  - name: amount
+    type: integer
+    note: amount of money（取值：Unit：USD）
+  - name: balance
+    type: integer
+    note: balance after transaction（取值：Unit：USD）
+  - name: k_symbol
+    type: varchar
+    note: '取值："POJISTNE": stands for insurrance payment
+
+      "SLUZBY": stands for payment for statement
+
+      "UROK": stands for interest credited
+
+      "SANKC. UROK": sanction interest if negative balance
+
+      "SIPO": stands for household
+
+      "DUCHOD": stands for old-age pension
+
+      "UVER": stands for loan payment；交易科目枚举：''SIPO''=家庭缴费（household payment），''UVER''=贷款还款，''POJISTNE''=保险费，''SLUZBY''=服务费，''UCET''=账户转账。问『
+      household/家庭 支出』即 k_symbol = ''SIPO''。'
+  - name: bank
+    type: varchar
+    note: 取值：each bank has unique two-letter code
+  - name: account
+    type: integer
+relationships:
+- name: account__district
+  left: account
+  right: district
+  join_keys:
+  - left: district_id
+    right: district_id
+  cardinality: many_to_one
+- name: card__disp
+  left: card
+  right: disp
+  join_keys:
+  - left: disp_id
+    right: disp_id
+  cardinality: many_to_one
+- name: client__district
+  left: client
+  right: district
+  join_keys:
+  - left: district_id
+    right: district_id
+  cardinality: many_to_one
+- name: disp__client
+  left: disp
+  right: client
+  join_keys:
+  - left: client_id
+    right: client_id
+  cardinality: many_to_one
+- name: disp__account
+  left: disp
+  right: account
+  join_keys:
+  - left: account_id
+    right: account_id
+  cardinality: many_to_one
+- name: loan__account
+  left: loan
+  right: account
+  join_keys:
+  - left: account_id
+    right: account_id
+  cardinality: many_to_one
+- name: order__account
+  left: order
+  right: account
+  join_keys:
+  - left: account_id
+    right: account_id
+  cardinality: many_to_one
+- name: trans__account
+  left: trans
+  right: account
+  join_keys:
+  - left: account_id
+    right: account_id
+  cardinality: many_to_one
+metrics:
+- name: 账户数
+  expression: account.account_id
+  aggregation: count
+  note: 计数一律按连接行数不去重
+- name: 客户数
+  expression: client.client_id
+  aggregation: count
+  note: 计数一律按连接行数不去重
+- name: 交易笔数
+  expression: trans.trans_id
+  aggregation: count
+  note: 计数一律按连接行数不去重
+- name: 贷款笔数
+  expression: loan.loan_id
+  aggregation: count
+  note: 占比分子分母均按笔数行，不按金额加权
+- name: 交易总额
+  expression: trans.amount
+  aggregation: sum
+  note: 直接对 trans.amount 求和，不按 type 过滤
+views: []
