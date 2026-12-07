@@ -1,0 +1,17 @@
+.git
+.venv
+.github
+.ruff_cache
+.pytest_cache
+web-console
+docs
+tests
+bench-results
+scripts
+var
+runs
+**/__pycache__
+*.duckdb
+*.duckdb.wal
+model.local.json
+model.*.local.json

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 
 import { useAuthStore } from "@/stores/auth";
 import { useChatStore } from "@/stores/chat";
@@ -11,6 +11,14 @@ const chat = useChatStore();
 const el = ref<HTMLTextAreaElement | null>(null);
 
 const profiles = computed(() => auth.meta?.profiles ?? [chat.composer.profile]);
+
+// meta 到达后若默认 profile 不在服务端列表里（如 BIRD 部署只有
+// bird_semantic），跟随列表第一个，否则提交的形态名会被服务端拒绝
+watch(profiles, (names) => {
+  if (names.length && !names.includes(chat.composer.profile)) {
+    chat.composer.profile = names[0];
+  }
+});
 const contexts = computed(() => auth.meta?.contexts ?? {});
 const plans = computed(() => auth.meta?.plans ?? ["auto", "plan", "single"]);
 const planEnabled = computed(() => auth.meta?.plan_enabled ?? true);
