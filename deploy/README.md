@@ -5,12 +5,13 @@
 ```
 浏览器 ──> 前端（Netlify / Cloudflare Pages，免费静态托管）
               │  VITE_API_BASE 指向后端
-              └──> 后端（Hugging Face Spaces Docker，免费 2 vCPU / 16GB）
+              └──> 后端（Render 免费档 Docker，512MB 内存 / 0.1 CPU）
                         │  BIRD parquet + 语义契约
                         └──> LLM 网关（ANTHROPIC_BASE_URL / ANTHROPIC_AUTH_TOKEN）
 ```
 
-免费档限制：后端 48 小时无访问休眠，首次唤醒 1–5 分钟；磁盘临时，重启后会话历史丢失。
+免费档限制：后端 15 分钟无访问休眠，唤醒约 1 分钟；512MB 内存对演示数据
+（financial 全部 parquet 约 11MB）足够；磁盘临时，重启后会话历史丢失。
 
 ---
 
@@ -27,24 +28,15 @@ git commit -m "ship financial (BIRD) as the serving contract"
   `formula_1`、`california_schools`），改 `--db` 并同步更新部署环境变量。
 - 其他现成契约见 `contracts/bird/`。
 
-## 2. 后端：Hugging Face Spaces
+## 2. 后端：Render 免费档
 
-1. 新建 **Docker** Space（free 档），把本仓库推上去（Space 内容 = 仓库内容 +
-   下面这段 front-matter 加在 Space 的 `README.md` 顶部）：
+1. Render Dashboard → **New → Web Service** → 连接本 GitHub 仓库：
+   - Runtime 选 **Docker**（Render 自动识别仓库根的 `Dockerfile`，入口脚本已按
+     `PORT` 环境变量绑定端口）。
+   - Health Check Path 填 `/healthz`（无需鉴权，见 `agentdatum/server.py`）。
+   - Instance Type 选 Free。
 
-```yaml
----
-title: agentdatum data agent
-emoji: 📊
-colorFrom: blue
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
----
-```
-
-2. Space → Settings → **Variables and secrets** 配置：
+2. Web Service → **Environment** 配置：
 
 | 变量 | Secret? | 说明 |
 |---|---|---|
@@ -60,7 +52,7 @@ pinned: false
 `AGENTDATUM_PROFILES=contracts/bird/profiles.yaml`、`AGENTDATUM_FIXTURES=fixtures/bird/financial`、
 `AGENTDATUM_GOVERNANCE=none`。换库时覆盖这三个即可。
 
-3. `AGENTDATUM_DEV_KEYS` 里给客户的 key 使用强随机串；泄露后在 secrets 里轮换。
+3. `AGENTDATUM_DEV_KEYS` 里给客户的 key 使用强随机串；泄露后在环境变量里轮换。
 
 ## 3. 前端：Netlify
 
@@ -70,7 +62,7 @@ pinned: false
 
 | 变量 | 值 |
 |---|---|
-| `VITE_API_BASE` | `https://<你的space>.hf.space` |
+| `VITE_API_BASE` | `https://<你的服务>.onrender.com` |
 
 3. 部署完成后拿到 `https://<站点>.netlify.app`，把它填进后端 `AGENTDATUM_CORS_ORIGINS`。
 
@@ -88,6 +80,6 @@ env 同上；SPA 回退由 `web-console/public/_redirects` 提供。
 ## 5. 自检清单
 
 - [ ] `python scripts/bird_to_parquet.py ...` 输出「完成」且 parquet 已提交
-- [ ] Space 日志无「没有 parquet」警告，`curl https://<space>.hf.space/api/meta`（带 X-API-Key）返回 200
+- [ ] Render 日志无「没有 parquet」警告，`curl https://<服务>.onrender.com/healthz` 返回 200
 - [ ] 前端能连接并出现形态下拉框
 - [ ] 从前端发起一次真实提问得到带数据的回答
