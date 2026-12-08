@@ -1139,10 +1139,25 @@ def create_app(config: ServerConfig | None = None, rig: Rig | None = None) -> Fa
         not a hand-written copy of it. A dropdown fed from here cannot
         offer a metric the contract does not carry."""
         authenticated(request)
+        skills: list[dict[str, str]] = []
+        if any("use_skill" in profile.tools for profile in rig.profiles.values()):
+            from agentdatum.skills import load_skills
+
+            root = Path(__file__).resolve().parent / "skills"
+            skills = [
+                {
+                    "name": skill.name,
+                    "description": skill.description,
+                    "when_to_use": skill.when_to_use or "",
+                    "mode": skill.mode,
+                }
+                for skill in load_skills(root)
+            ]
         return {
             "profiles": sorted(rig.profiles),
             "metrics": [metric.name for metric in rig.manifest.metrics],
             "models": [model.name for model in rig.manifest.models],
+            "skills": skills,
             "subjects": sorted(rig.known_subjects),
             "tiers": {
                 "weak": rig.tiers.names["weak"],

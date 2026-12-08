@@ -699,9 +699,13 @@ def test_semantic_arm_assembles_through_product_profile(
     assert "- semantic_sql_query: 在契约视图上执行只读 SELECT" in system_text
     assert SEMANTIC_SQL_SPEC.description not in system_text
     assert GET_SCHEMA_SPEC.description not in system_text
-    # 工具面派生：semantic_query 不在形态里，它的机制行不出现；
-    # 最小投影规则从 profile 引用的 markdown 文件注入。
-    assert "semantic_query（提交结构化意图）" not in system_text
+    # 工具面派生：semantic_query 在完整形态里，它的机制行随工具出现；
+    # run_sql 仍被治理关闭，它的工作流行与摘要都不出现；
+    # 技能清单随 use_skill 进入提示，技能名以清单为准。
+    assert "semantic_query（提交结构化意图）" in system_text
+    assert "- run_sql" not in system_text
+    assert "可用技能（use_skill 工具按名加载" in system_text
+    assert "- explore-hypothesize-verify" in system_text
     assert "最终 SQL 只返回题目要求的答案列与行数" in system_text
 
 

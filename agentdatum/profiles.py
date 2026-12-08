@@ -846,7 +846,9 @@ def subset_manifest(
 
 
 def render_system_body(
-    face: SystemPromptFace, tools: Sequence[str] | None = None
+    face: SystemPromptFace,
+    tools: Sequence[str] | None = None,
+    skill_listing_text: str | None = None,
 ) -> str:
     """Compose the persona, the mechanism body and the runtime anchors.
 
@@ -857,6 +859,11 @@ def render_system_body(
     attempt to remove an anchored line is refused here rather than
     silently losing the discipline. Runtime anchors are appended after
     this walk, so they are unreachable from `suppress`.
+
+    `skill_listing_text` carries the skill library's name-and-purpose
+    index for a face that names use_skill: the listing is the only
+    place the model sees which skills exist, so a face without the
+    listing would have a tool it can never call correctly.
     """
     derived: set[str] = set()
     if tools is not None:
@@ -881,6 +888,8 @@ def render_system_body(
     if face.persona.strip():
         sections.append(face.persona.strip())
     sections.append("\n".join(kept))
+    if skill_listing_text:
+        sections.append(skill_listing_text)
     sections.append("\n".join(anchor.text + "。" for anchor in RUNTIME_ANCHORS))
     if face.addenda.strip():
         sections.append(face.addenda.strip())
@@ -1109,7 +1118,16 @@ def assemble_bundle(
             details=face.violations,
         )
 
-    body = render_system_body(profile.system_prompt, tools=profile.tools)
+    skill_text: str | None = None
+    if "use_skill" in profile.tools:
+        from agentdatum.skills import load_skills, skill_listing
+
+        skill_text = skill_listing(
+            load_skills(Path(__file__).resolve().parent / "skills")
+        )
+    body = render_system_body(
+        profile.system_prompt, tools=profile.tools, skill_listing_text=skill_text
+    )
     anchors = validate_anchors(body, registry.specs(), profile.tools)
     if not anchors.ok:
         raise ProfileError(

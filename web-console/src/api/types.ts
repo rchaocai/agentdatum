@@ -77,10 +77,18 @@ export interface AskBody {
   plan?: "auto" | "plan" | "single";
 }
 
+export interface SkillInfo {
+  name: string;
+  description: string;
+  when_to_use: string;
+  mode: string;
+}
+
 export interface MetaInfo {
   profiles: string[];
   metrics: string[];
   models: string[];
+  skills?: SkillInfo[];
   subjects: string[];
   tiers: { weak: string; strong: string };
   contexts?: Record<string, BudgetPreset>;

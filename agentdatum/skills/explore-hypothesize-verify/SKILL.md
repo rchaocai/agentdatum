@@ -1,7 +1,7 @@
 ---
 name: explore-hypothesize-verify
 description: 探索加口径分析——先扫多组表弄清金额、单位、状态等口径，再落成一条经过验证的 SQL 并作答。
-when_to_use: 跨多组表的口径探索与计算类问题（金额在哪张表、单位是否一致、状态值有哪些变体）。不适用：单表结构已知（直接 get_schema）、单条查询能答（直接 run_sql）。
+when_to_use: 跨多组表的口径探索与计算类问题（金额在哪张表、单位是否一致、状态值有哪些变体）。不适用：单表结构已知（直接 get_schema）、单条查询能答（直接 semantic_sql_query）。
 argument_hint: 要分析的问题；省略则取当前对话中的问题
 ---
 
@@ -17,8 +17,8 @@ dispatch_subagents 把 goals 一次给全，不要逐个派发。探查必须交
 references 参数加载参考文件 caliber-checklist（单位、状态值、时间窗
 三查清单）。
 
-③ 验证——用 run_sql 执行该 SQL。执行即验证：返回 exec_error 说明
-假设有错，修正 SQL 后重验；最终结论只准引用这条 SQL 实际返回的行，
+③ 验证——用 semantic_sql_query 执行该 SQL。执行即验证：返回 exec_error
+说明假设有错，修正 SQL 后重验；最终结论只准引用这条 SQL 实际返回的行，
 不得使用结果包声称的数字。
 
 ④ 报告——先用一段话给结论（只用验证返回的数字），再用 ```sql 围栏

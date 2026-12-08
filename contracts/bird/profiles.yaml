@@ -17,8 +17,8 @@ schema_version: 2
 profiles:
   bird_semantic:
     name: bird_semantic
-    note: BIRD 评测语义形态；契约查询面，无 run_sql、无子 Agent、无外部 MCP
-    tools: [get_schema, semantic_sql_query]
+    note: BIRD 数据面产品形态；完整工具面（语义检索、编译视图、质检探针、子 Agent 与技能），raw SQL 仍由治理关闭
+    tools: [get_schema, search_models, compile_query, semantic_query, semantic_sql_query, null_rate, enum_drift, primary_key_uniqueness, dispatch_subagents, use_skill]
     system_prompt:
       persona: ""
       addenda: >-
@@ -31,10 +31,10 @@ profiles:
     manifest_subset:
       all: true
     budget_default:
-      max_turns: 8
-      max_tokens: 4000
-      max_tool_calls: 16
-      wall_clock_s: 60
+      max_turns: 12
+      max_tokens: 48000
+      max_tool_calls: 32
+      wall_clock_s: 300
     governance:
       subject: admin
       approval_rules: []
