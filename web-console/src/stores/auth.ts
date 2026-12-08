@@ -9,8 +9,13 @@ import type { MetaInfo } from "@/api/types";
 // so a saved credential survives the upgrade.
 const KEY_STORAGE = "agentdatum.console.credential";
 
+// Temporary demo measure: the serving key ships with the console so
+// a demo session opens connected without typing anything. Remove
+// before wider distribution.
+const DEMO_API_KEY = "9f7e14940a1d55e2f970dcf306e04fe48248fe8f";
+
 export const useAuthStore = defineStore("auth", () => {
-  const apiKey = ref("");
+  const apiKey = ref(DEMO_API_KEY);
   const bearer = ref("");
   const connected = ref<"unknown" | "ok" | "failed">("unknown");
   const meta = ref<MetaInfo | null>(null);

@@ -7,6 +7,16 @@ import { useAuthStore } from "@/stores/auth";
 const auth = useAuthStore();
 void auth.restore();
 
+async function autoConnect(): Promise<void> {
+  try {
+    const { fetchMeta } = await import("@/api/client");
+    auth.meta = await fetchMeta(auth.credential);
+    auth.connected = "ok";
+  } catch {
+    auth.connected = "failed";
+  }
+}
+
 // A credential fragment (`#k=…`) seeds the panel once and erases
 // itself: a demo or bootstrap link can start a connected session
 // without typing the key. The fragment never travels to the server,
@@ -18,15 +28,10 @@ if (seeded) {
   history.replaceState(null, "", location.pathname + location.search);
   // A seeded key should connect, not wait for a click: the link's
   // promise is "this session starts ready".
-  void (async () => {
-    try {
-      const { fetchMeta } = await import("@/api/client");
-      auth.meta = await fetchMeta(auth.credential);
-      auth.connected = "ok";
-    } catch {
-      auth.connected = "failed";
-    }
-  })();
+  void autoConnect();
+} else if (auth.apiKey) {
+  // The built-in demo key (temporary measure) also connects on open.
+  void autoConnect();
 }
 </script>
 
