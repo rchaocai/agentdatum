@@ -14,3 +14,15 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# 缓存策略：带 hash 的产物长缓存；index.html 每次校验，
+# 避免重新部署后旧页面引用已失效的 chunk（模块脚本 MIME 报错）
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
