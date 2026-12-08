@@ -5,8 +5,8 @@ import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
 
 const auth = useAuthStore();
-const metric = ref("订单数");
-const dimensions = ref("customers.city");
+const metric = ref("贷款笔数");
+const dimensions = ref("district.A3");
 const filters = ref("");
 const planText = ref("");
 const sqlText = ref("");
@@ -54,7 +54,7 @@ async function compile(): Promise<void> {
   <div class="row">
     <label class="grow">
       指标
-      <input v-model="metric" list="metric-list" placeholder="订单数" />
+      <input v-model="metric" list="metric-list" placeholder="贷款笔数" />
       <datalist id="metric-list">
         <option v-for="name in auth.meta?.metrics ?? []" :key="name" :value="name" />
       </datalist>
@@ -65,7 +65,7 @@ async function compile(): Promise<void> {
     </label>
     <label class="grow">
       过滤（逗号分隔）
-      <input v-model="filters" placeholder="orders.sts = 'paid'" />
+      <input v-model="filters" placeholder="loan.status IN ('C','D')" />
     </label>
     <button @click="compile">编译</button>
   </div>

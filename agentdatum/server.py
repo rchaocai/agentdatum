@@ -1168,13 +1168,22 @@ def create_app(config: ServerConfig | None = None, rig: Rig | None = None) -> Fa
     @app.post("/api/compile")
     def api_compile(body: dict[str, Any], request: Request) -> dict[str, Any]:
         authenticated(request)
-        from agentdatum.semantic.compile import compile_intent
+        from agentdatum.semantic.compile import CompileError, compile_intent
         from agentdatum.semantic.graph import RelationshipGraph
         from agentdatum.semantic.plan import render_plan
         from agentdatum.semantic.sqlgen import generate, transpile
 
         graph = RelationshipGraph(rig.manifest)
-        plan = compile_intent(rig.manifest, body, graph=graph)
+        try:
+            plan = compile_intent(rig.manifest, body, graph=graph)
+        except CompileError as exc:
+            # 口径校验失败是调用方的问题：按控制台识别的 detail 结构
+            # 带回 kind/message 和修正提示，而不是落成 500 的服务端错误。
+            message = exc.render()
+            raise HTTPException(
+                status_code=400,
+                detail={"kind": exc.kind, "message": message},
+            ) from exc
         generated = generate(plan, rig.manifest)
         from agentdatum.semantic.sqlgen import SUPPORTED_DIALECTS
 

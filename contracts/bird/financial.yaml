@@ -1,7 +1,3 @@
-# financial — 客户契约（语义 manifest）。
-# 口径注记来自客户业务规则整理（BIRD dev evidence），枚举拼写、
-# 参考范围、统计口径以本文件为准；关系来自数据库声明的物理外键。
-# 本文件是源头：可 diff、可评审，bench 语义臂按 load_manifest 严格读法加载。
 schema_version: 3
 name: financial
 models:
@@ -16,7 +12,8 @@ models:
     note: location of branch；账户开户支行所在地区编号，关联 district 表。
   - name: frequency
     type: varchar
-    note: frequency of the acount；对账单频率枚举：'POPLATEK MESICNE'=按月发放，'POPLATEK TYDNE'=按周发放，'POPLATEK PO OBCICH'=发放后即取。
+    note: frequency of the acount；对账单频率枚举：'POPLATEK MESICNE'=按月发放，'POPLATEK TYDNE'=按周发放，'POPLATEK
+      PO OBCICH'=发放后即取。
   - name: date
     type: date
     note: the creation date of the account（取值：in the form YYMMDD）
@@ -31,12 +28,13 @@ models:
     note: disposition id
   - name: type
     type: varchar
-    note: "type of credit card（取值：\"junior\": junior class of credit card; \n\"classic\": standard class\
-      \ of credit card; \n\"gold\": high-level credit card）；卡等级枚举：'gold'=金卡（高级卡），'classic'=普通卡，'junior'=青年卡。问『高级卡』即\
+    note: "type of credit card（取值：\"junior\": junior class of credit card; \n\"classic\":\
+      \ standard class of credit card; \n\"gold\": high-level credit card）；卡等级枚举：'gold'=金卡（高级卡），'classic'=普通卡，'junior'=青年卡。问『高级卡』即\
       \ type = 'gold'。"
   - name: issued
     type: date
-    note: the date when the credit card issued（取值：in the form YYMMDD）；发卡日期。『1998 年之前发放』即 issued < '1998-01-01'。
+    note: the date when the credit card issued（取值：in the form YYMMDD）；发卡日期。『1998 年之前发放』即 issued
+      < '1998-01-01'。
 - name: client
   table_reference: client
   columns:
@@ -145,12 +143,10 @@ models:
     note: monthly payments（取值：unit：month）；月还款额。
   - name: status
     type: varchar
-    note: "repayment status（取值：'A' stands for contract finished, no problems;
-      'B' stands for contract finished, loan not paid;
-      'C' stands for running contract, OK so far;
-      'D' stands for running contract, client in debt）；合同状态枚举：'C'=合同履行中，'D'=合同履行中但客户欠款，'A'=已正常结清，'B'=已违约结清。『still
-      running / running contract』= status IN ('C','D')；『no issue』='C'；『in
-      debt』='D'。"
+    note: repayment status（取值：'A' stands for contract finished, no problems; 'B' stands for
+      contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands
+      for running contract, client in debt）；合同状态枚举：'C'=合同履行中，'D'=合同履行中但客户欠款，'A'=已正常结清，'B'=已违约结清。『still
+      running / running contract』= status IN ('C','D')；『no issue』='C'；『in debt』='D'。
 - name: order
   table_reference: order
   columns:
@@ -293,27 +289,52 @@ metrics:
 - name: 账户数
   expression: account.account_id
   aggregation: count
+  allowed_dimensions:
+  - account.frequency
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 客户数
   expression: client.client_id
   aggregation: count
+  allowed_dimensions:
+  - client.gender
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 交易笔数
   expression: trans.trans_id
   aggregation: count
+  allowed_dimensions:
+  - trans.type
+  - trans.k_symbol
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 贷款笔数
   expression: loan.loan_id
   aggregation: count
+  allowed_dimensions:
+  - loan.status
+  - district.A2
+  - district.A3
   note: 占比分子分母均按笔数行，不按金额加权
 - name: 交易总额
   expression: trans.amount
   aggregation: sum
+  allowed_dimensions:
+  - trans.type
+  - district.A2
+  - district.A3
   note: 直接对 trans.amount 求和，不按 type 过滤
+views: []
 calibers:
 - term: 计数去重
   kind: term
-  aliases: [how many accounts, how many clients, how many]
+  aliases:
+  - how many accounts
+  - how many clients
+  - how many
   options:
   - label: 不去重
     value: COUNT(col) 按连接行数
@@ -324,7 +345,10 @@ calibers:
   note: 标准答案计数从不去重，连接产生的重复行计入
 - term: 百分比
   kind: term
-  aliases: [percentage, proportion, percent]
+  aliases:
+  - percentage
+  - proportion
+  - percent
   options:
   - label: 笔数比
     value: 条件行数 * 100 / 全体相关行数
@@ -335,7 +359,11 @@ calibers:
   note: 占比=笔数比且输出不 ROUND，不用金额加权
 - term: 贷款状态
   kind: term
-  aliases: [running, in debt, no issue, still running]
+  aliases:
+  - running
+  - in debt
+  - no issue
+  - still running
   options:
   - label: 运行中
     value: status IN ('C','D')
@@ -350,7 +378,10 @@ calibers:
   note: 『still running』含 C 与 D；『no issue』仅 C；『in debt』仅 D
 - term: 客户地区
   kind: term
-  aliases: [clients in, account holders in, district]
+  aliases:
+  - clients in
+  - account holders in
+  - district
   options:
   - label: 居住地
     value: client.district_id
@@ -361,7 +392,11 @@ calibers:
   note: 客户类地区问题（clients/account holders in X）按客户居住地关联，不绕 account
 - term: disp 角色
   kind: term
-  aliases: [owner, holder, borrower, disponent]
+  aliases:
+  - owner
+  - holder
+  - borrower
+  - disponent
   options:
   - label: 不过滤
     value: 全 disp 行参与，不去重
@@ -374,7 +409,9 @@ calibers:
   note: 默认不过滤角色；『do not own credit cards』→非 OWNER；权限/发指令措辞→OWNER
 - term: SIPO 落表
   kind: term
-  aliases: [household payment, placed orders]
+  aliases:
+  - household payment
+  - placed orders
   options:
   - label: trans 表
     value: trans.k_symbol = 'SIPO'
@@ -385,7 +422,10 @@ calibers:
   note: 『household payment』类问题标准答案查 trans 表而非 order 表
 - term: 阈值落点
   kind: term
-  aliases: [greater than, in excess of, exceeds]
+  aliases:
+  - greater than
+  - in excess of
+  - exceeds
   options:
   - label: 单笔
     value: trans.amount > X
@@ -396,7 +436,9 @@ calibers:
   note: 个体一次行为用单笔阈值；群体主体用汇总阈值
 - term: 月均
   kind: time
-  aliases: [average in a month, monthly average]
+  aliases:
+  - average in a month
+  - monthly average
   options:
   - label: 逐笔均值
     value: AVG(trans.amount)

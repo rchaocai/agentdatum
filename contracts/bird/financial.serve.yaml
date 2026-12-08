@@ -5,7 +5,6 @@
 # 无法编译；bird_semantic 形态的工具面也不含 clarify。枚举等口径事实
 # 已在列注记（evidence）中保留。
 schema_version: 3
-schema_version: 3
 name: financial
 models:
 - name: account
@@ -19,7 +18,8 @@ models:
     note: location of branch；账户开户支行所在地区编号，关联 district 表。
   - name: frequency
     type: varchar
-    note: frequency of the acount；对账单频率枚举：'POPLATEK MESICNE'=按月发放，'POPLATEK TYDNE'=按周发放，'POPLATEK PO OBCICH'=发放后即取。
+    note: frequency of the acount；对账单频率枚举：'POPLATEK MESICNE'=按月发放，'POPLATEK TYDNE'=按周发放，'POPLATEK
+      PO OBCICH'=发放后即取。
   - name: date
     type: date
     note: the creation date of the account（取值：in the form YYMMDD）
@@ -34,12 +34,13 @@ models:
     note: disposition id
   - name: type
     type: varchar
-    note: "type of credit card（取值：\"junior\": junior class of credit card; \n\"classic\": standard class\
-      \ of credit card; \n\"gold\": high-level credit card）；卡等级枚举：'gold'=金卡（高级卡），'classic'=普通卡，'junior'=青年卡。问『高级卡』即\
+    note: "type of credit card（取值：\"junior\": junior class of credit card; \n\"classic\":\
+      \ standard class of credit card; \n\"gold\": high-level credit card）；卡等级枚举：'gold'=金卡（高级卡），'classic'=普通卡，'junior'=青年卡。问『高级卡』即\
       \ type = 'gold'。"
   - name: issued
     type: date
-    note: the date when the credit card issued（取值：in the form YYMMDD）；发卡日期。『1998 年之前发放』即 issued < '1998-01-01'。
+    note: the date when the credit card issued（取值：in the form YYMMDD）；发卡日期。『1998 年之前发放』即 issued
+      < '1998-01-01'。
 - name: client
   table_reference: client
   columns:
@@ -148,10 +149,10 @@ models:
     note: monthly payments（取值：unit：month）；月还款额。
   - name: status
     type: varchar
-    note: repayment status（取值：'A' stands for contract finished, no problems; 'B' stands for contract finished,
-      loan not paid; 'C' stands for running contract, OK so far; 'D' stands for running contract, client
-      in debt）；合同状态枚举：'C'=合同履行中，'D'=合同履行中但客户欠款，'A'=已正常结清，'B'=已违约结清。『still running / running contract』=
-      status IN ('C','D')；『no issue』='C'；『in debt』='D'。
+    note: repayment status（取值：'A' stands for contract finished, no problems; 'B' stands for
+      contract finished, loan not paid; 'C' stands for running contract, OK so far; 'D' stands
+      for running contract, client in debt）；合同状态枚举：'C'=合同履行中，'D'=合同履行中但客户欠款，'A'=已正常结清，'B'=已违约结清。『still
+      running / running contract』= status IN ('C','D')；『no issue』='C'；『in debt』='D'。
 - name: order
   table_reference: order
   columns:
@@ -294,21 +295,42 @@ metrics:
 - name: 账户数
   expression: account.account_id
   aggregation: count
+  allowed_dimensions:
+  - account.frequency
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 客户数
   expression: client.client_id
   aggregation: count
+  allowed_dimensions:
+  - client.gender
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 交易笔数
   expression: trans.trans_id
   aggregation: count
+  allowed_dimensions:
+  - trans.type
+  - trans.k_symbol
+  - district.A2
+  - district.A3
   note: 计数一律按连接行数不去重
 - name: 贷款笔数
   expression: loan.loan_id
   aggregation: count
+  allowed_dimensions:
+  - loan.status
+  - district.A2
+  - district.A3
   note: 占比分子分母均按笔数行，不按金额加权
 - name: 交易总额
   expression: trans.amount
   aggregation: sum
+  allowed_dimensions:
+  - trans.type
+  - district.A2
+  - district.A3
   note: 直接对 trans.amount 求和，不按 type 过滤
 views: []
