@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 
 import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
@@ -12,6 +12,15 @@ const planText = ref("");
 const sqlText = ref("");
 const dialects = ref<string[]>([]);
 const error = ref("");
+
+// 契约登记的全部指标做成可选下拉；当前值不在列表里时（如本地契约
+// 与服务端契约不同）保留它，避免选中值凭空消失。
+const metricOptions = computed(() => {
+  const names = auth.meta?.metrics ?? [];
+  return names.includes(metric.value) || !metric.value
+    ? names
+    : [...names, metric.value];
+});
 
 interface CompileResponse {
   plan_text: string;
@@ -54,10 +63,11 @@ async function compile(): Promise<void> {
   <div class="row">
     <label class="grow">
       指标
-      <input v-model="metric" list="metric-list" placeholder="贷款笔数" />
-      <datalist id="metric-list">
-        <option v-for="name in auth.meta?.metrics ?? []" :key="name" :value="name" />
-      </datalist>
+      <select v-model="metric">
+        <option v-for="name in metricOptions" :key="name" :value="name">
+          {{ name }}
+        </option>
+      </select>
     </label>
     <label class="grow">
       维度（逗号分隔，模型.列）
