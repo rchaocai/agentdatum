@@ -78,6 +78,7 @@ from agentdatum.state import (
     build_backend,
     request_fingerprint,
 )
+from agentdatum.tools import manifest_table_docs
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = ROOT / "fixtures" / "semantic" / "ch24.manifest.yaml"
@@ -575,6 +576,9 @@ class Rig:
                 mcp_clients=self.mcp_clients(),
                 principal=binding,
                 subject_name=principal.subject,
+                # 物理目录从同一份契约派生：不带目录时 physical=true
+                # 会回落到内置演示库的常量，报告两套对不上的 schema。
+                table_docs=manifest_table_docs(self.manifest),
             )
         except ProfileError as exc:
             raise HTTPException(

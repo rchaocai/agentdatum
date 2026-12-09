@@ -248,6 +248,25 @@ def semantic_schema_text(manifest: Manifest, tables: list[str] | None = None) ->
     return "\n".join(lines)
 
 
+def manifest_table_docs(manifest: Manifest) -> dict[str, str]:
+    """Physical blocks derived from the contract itself: one block per
+    model, columns with declared types and caliber notes. A serving
+    deployment binds this instead of the built-in Southwind catalog, so
+    the physical face can never describe a different database than the
+    contract's models — the mismatch a `physical=true` call would
+    otherwise surface as two schemas that do not join."""
+    docs: dict[str, str] = {}
+    for model in manifest.models:
+        cells: list[str] = []
+        for col in model.columns:
+            cell = f"{col.name} {col.type}"
+            if col.note:
+                cell += f"（{col.note}）"
+            cells.append(cell)
+        docs[model.name] = model.name + "(\n  " + ",\n  ".join(cells) + "\n)"
+    return docs
+
+
 def physical_schema_text(
     tables: list[str] | None = None,
     *,

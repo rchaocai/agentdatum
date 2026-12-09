@@ -30,7 +30,8 @@ ENV AGENTDATUM_SESSIONS_ROOT=/tmp/agentdatum/sessions \
 ENV AGENTDATUM_MANIFEST=/app/contracts/bird/financial.serve.yaml \
     AGENTDATUM_PROFILES=/app/contracts/bird/profiles.yaml \
     AGENTDATUM_GOVERNANCE=none \
-    AGENTDATUM_FIXTURES=/app/fixtures/bird/financial
+    AGENTDATUM_FIXTURES=/app/fixtures/bird/financial \
+    AGENTDATUM_GROUNDING=off
 
 EXPOSE 7860
 ENTRYPOINT ["docker-entrypoint.sh"]
