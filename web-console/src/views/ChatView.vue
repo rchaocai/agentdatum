@@ -30,7 +30,11 @@ watch(
   },
 );
 
-async function send(payload: { question: string; idempotencyKey?: string }): Promise<void> {
+async function send(payload: {
+  question: string;
+  idempotencyKey?: string;
+  display?: string;
+}): Promise<void> {
   await ask.run(
     {
       question: payload.question,
@@ -41,6 +45,7 @@ async function send(payload: { question: string; idempotencyKey?: string }): Pro
       session_id: chat.sessionId ?? undefined,
     },
     payload.idempotencyKey,
+    payload.display,
   );
   // The first ask of a fresh chat names the session; adopt the URL so
   // the rail highlight and a page reload both point here.

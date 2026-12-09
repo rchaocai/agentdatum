@@ -22,7 +22,11 @@ export const useChatStore = defineStore("chat", () => {
   const streaming = ref(false);
   // The optimistic echo: shown until the log's own user message for it
   // arrives in the stream, which on a follow-up is after the whole
-  // prior history replays.
+  // prior history replays. `lastSent` is what actually went on the
+  // wire; `pendingQuestion` is what the reader sees — a slash command
+  // expands to a skill body on the wire, and the transcript shows the
+  // command form instead of the expanded text.
+  const lastSent = ref("");
   const pendingQuestion = ref("");
   const composer = ref({
     profile: "analyst",
@@ -34,7 +38,11 @@ export const useChatStore = defineStore("chat", () => {
   });
 
   const echoSettled = computed(() =>
-    blocks.value.some((b) => b.kind === "user" && b.text === pendingQuestion.value),
+    blocks.value.some(
+      (b) =>
+        b.kind === "user" &&
+        (b.text === pendingQuestion.value || b.text === lastSent.value),
+    ),
   );
 
   function reset(id: string | null): void {
@@ -55,9 +63,24 @@ export const useChatStore = defineStore("chat", () => {
       return;
     }
     blocks.value = reduce(blocks.value, frame);
+    // A skill invocation arrives as its expanded body on the wire; the
+    // transcript renders the command the reader typed. The log keeps
+    // the expanded text (it is what the model executed); only the
+    // display follows the slash form, for this tab's own send.
+    const last = blocks.value.at(-1);
+    if (
+      last &&
+      last.kind === "user" &&
+      lastSent.value &&
+      last.text === lastSent.value &&
+      pendingQuestion.value !== lastSent.value
+    ) {
+      last.text = pendingQuestion.value;
+    }
     if (frame.type === "result") {
       streaming.value = false;
       pendingQuestion.value = "";
+      lastSent.value = "";
       if (frame.session_id) {
         useHistoryStore().upsert(frame.session_id, frame.question, frame.stopped);
       }
@@ -65,11 +88,13 @@ export const useChatStore = defineStore("chat", () => {
     if (frame.type === "end" || frame.type === "error") {
       streaming.value = false;
       pendingQuestion.value = "";
+      lastSent.value = "";
     }
   }
 
-  function ask(text: string): void {
-    pendingQuestion.value = text;
+  function ask(text: string, display?: string): void {
+    lastSent.value = text;
+    pendingQuestion.value = display ?? text;
   }
 
   // The stream ended — by result frame, by error, or by a dropped

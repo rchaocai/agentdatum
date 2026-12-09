@@ -6,7 +6,9 @@ import type { SkillInfo } from "@/api/types";
 import { useAuthStore } from "@/stores/auth";
 import { useChatStore } from "@/stores/chat";
 
-const emit = defineEmits<{ send: [payload: { question: string; idempotencyKey?: string }] }>();
+const emit = defineEmits<{
+  send: [payload: { question: string; idempotencyKey?: string; display?: string }];
+}>();
 
 const auth = useAuthStore();
 const chat = useChatStore();
@@ -117,12 +119,14 @@ function onKey(event: KeyboardEvent): void {
 async function send(): Promise<void> {
   if (!canSend.value) return;
   let question = chat.composer.draft.trim();
+  let display: string | undefined;
   chat.composer.draft = "";
   const slash = /^\/([a-z0-9-]+)\s*([\s\S]*)$/.exec(question);
   if (slash) {
     const [, name, args] = slash;
     const known = picked.value === name || skills.value.some((s) => s.name === name);
     if (known) {
+      display = question;
       try {
         const skill = await fetchSkill(name, auth.credential);
         if (!skill.body) throw new Error("empty skill body");
@@ -139,6 +143,7 @@ async function send(): Promise<void> {
   picked.value = null;
   emit("send", {
     question,
+    display,
     // The idempotency key is minted per send: one key, one request —
     // a retry of the same key must carry the same body, which the
     // caller guarantees by not editing the sent text.

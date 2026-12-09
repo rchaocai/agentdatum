@@ -11,8 +11,12 @@ export function useAsk() {
   const auth = useAuthStore();
   const chat = useChatStore();
 
-  async function run(body: AskBody, idempotencyKey?: string): Promise<void> {
-    chat.ask(body.question);
+  async function run(
+    body: AskBody,
+    idempotencyKey?: string,
+    display?: string,
+  ): Promise<void> {
+    chat.ask(body.question, display);
     try {
       await streamSSE(apiBase + "/ask", auth.credential, body, (frame) => chat.applyFrame(frame), idempotencyKey);
     } finally {
