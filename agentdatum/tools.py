@@ -147,40 +147,6 @@ ROW_CAP = 100
 ROW_CAP_MAX = 1000
 QUERY_TIMEOUT_S = 10.0
 
-# Curated, not dumped: real column names, real enum values, the NULL
-# corner — structural facts only. This is the PHYSICAL face of the
-# catalog. The semantic face (calibers as a manifest) is the default
-# supply since ch17; this text is what `physical=true` returns. One
-# block per table so slices never re-parse the text.
-TABLE_DOCS: dict[str, str] = {
-    "customers": """customers(
-  cust_id INTEGER 主键, name VARCHAR,
-  city VARCHAR 可为 NULL（约 3%）,
-  level VARCHAR 取值 bronze/silver/gold,
-  created_at TIMESTAMP
-)""",
-    "orders": """orders(
-  order_id INTEGER 主键, cust_id INTEGER → customers.cust_id,
-  amt INTEGER, sts VARCHAR, pay_channel VARCHAR, created_at TIMESTAMP
-)
-  sts 实际取值（大小写混杂）: paid, Paid, PAID, refunded, PENDING, Cancelled
-  pay_channel 实际取值（大小写混杂）: alipay, wxpay, Alipay, WXPAY, card""",
-    "refunds": """refunds(
-  refund_id INTEGER 主键, order_id INTEGER → orders.order_id,
-  amt DECIMAL, reason VARCHAR, created_at TIMESTAMP
-)""",
-    "products": (
-        "products(prod_id INTEGER 主键, name VARCHAR, cat VARCHAR, price DECIMAL)"
-    ),
-    "order_items": """order_items(
-  item_id INTEGER 主键, order_id INTEGER → orders.order_id,
-  prod_id INTEGER → products.prod_id, qty INTEGER, unit_price DECIMAL
-)""",
-    "events": (
-        "events(cust_id INTEGER → customers.cust_id, event_type VARCHAR, ts TIMESTAMP)"
-    ),
-}
-
 
 def semantic_schema_text(manifest: Manifest, tables: list[str] | None = None) -> str:
     """The contract's public face: models with their columns and caliber
@@ -250,11 +216,11 @@ def semantic_schema_text(manifest: Manifest, tables: list[str] | None = None) ->
 
 def manifest_table_docs(manifest: Manifest) -> dict[str, str]:
     """Physical blocks derived from the contract itself: one block per
-    model, columns with declared types and caliber notes. A serving
-    deployment binds this instead of the built-in Southwind catalog, so
-    the physical face can never describe a different database than the
-    contract's models — the mismatch a `physical=true` call would
-    otherwise surface as two schemas that do not join."""
+    model, columns with declared types and caliber notes. A registry
+    binds this for its physical face, so the face can never describe a
+    different database than the contract's models — the mismatch a
+    `physical=true` call would otherwise surface as two schemas that do
+    not join."""
     docs: dict[str, str] = {}
     for model in manifest.models:
         cells: list[str] = []
@@ -268,20 +234,17 @@ def manifest_table_docs(manifest: Manifest) -> dict[str, str]:
 
 
 def physical_schema_text(
-    tables: list[str] | None = None,
+    tables: list[str] | None,
     *,
-    table_docs: dict[str, str] | None = None,
+    table_docs: dict[str, str],
 ) -> str:
-    """The pre-contract face: curated structural blocks. With `tables`,
-    return only those blocks (and only existing ones — a typo in a table
-    name selects nothing, which is the honest failure for a name the
-    catalog does not know). `table_docs` swaps in a caller-built catalog
-    (same block-per-table shape) so a non-Southwind database can present
-    its own physical face without re-curating the constant."""
-    docs = TABLE_DOCS if table_docs is None else table_docs
+    """The physical face: structural blocks from a caller-supplied
+    catalog. With `tables`, return only those blocks (and only existing
+    ones — a typo in a table name selects nothing, which is the honest
+    failure for a name the catalog does not know)."""
     if not tables:
-        return "\n".join(docs.values())
-    return "\n".join(docs[t] for t in tables if t in docs)
+        return "\n".join(table_docs.values())
+    return "\n".join(table_docs[t] for t in tables if t in table_docs)
 
 
 def get_schema(
@@ -293,12 +256,19 @@ def get_schema(
 ) -> str:
     """Two faces over one catalog. Default is the semantic face rendered
     from the manifest (models, calibers, metrics, relationships);
-    `physical=true` returns the raw catalog blocks instead. A manifest
-    is bound by the registry at assembly time — a bare call without one
-    falls back to the physical face rather than inventing a contract.
+    `physical=true` returns the physical blocks instead. The physical
+    face comes from `table_docs` when a caller supplies one, otherwise
+    it derives from the manifest itself — the two faces cannot drift
+    apart. Neither face invents a contract: with no manifest and no
+    catalog bound, the physical request answers a notice instead of a
+    schema from some other database.
 
     The model does the choosing; this function only honors it."""
     if physical or manifest is None:
+        if table_docs is None and manifest is not None:
+            table_docs = manifest_table_docs(manifest)
+        if table_docs is None:
+            return "（未装配物理目录：本会话未绑定契约，也未提供目录）"
         return physical_schema_text(tables, table_docs=table_docs)
     return semantic_schema_text(manifest, tables)
 

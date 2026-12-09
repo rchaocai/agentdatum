@@ -54,8 +54,43 @@ from agentdatum.semantic.model import Manifest
 from agentdatum.semantic.policy import Subject, SubjectContext
 from agentdatum.session import Event, SessionStore, step_clock
 from agentdatum.subagents import SubagentSpawner, make_dispatch_tool
-from agentdatum.tools import TABLE_DOCS, default_registry
+from agentdatum.tools import default_registry
 from agentdatum.trace import derive_spans, read_log, render_terminal
+
+# Curated, not dumped: real column names, real enum values, the NULL
+# corner — structural facts only. This is the PHYSICAL face of the
+# Southwind fixture, the evaluation pack's own database. It lives here,
+# next to the pack it describes, not in the tool module: a serving
+# deployment derives its physical face from its own contract instead
+# (manifest_table_docs), so the two can never drift apart.
+TABLE_DOCS: dict[str, str] = {
+    "customers": """customers(
+  cust_id INTEGER 主键, name VARCHAR,
+  city VARCHAR 可为 NULL（约 3%）,
+  level VARCHAR 取值 bronze/silver/gold,
+  created_at TIMESTAMP
+)""",
+    "orders": """orders(
+  order_id INTEGER 主键, cust_id INTEGER → customers.cust_id,
+  amt INTEGER, sts VARCHAR, pay_channel VARCHAR, created_at TIMESTAMP
+)
+  sts 实际取值（大小写混杂）: paid, Paid, PAID, refunded, PENDING, Cancelled
+  pay_channel 实际取值（大小写混杂）: alipay, wxpay, Alipay, WXPAY, card""",
+    "refunds": """refunds(
+  refund_id INTEGER 主键, order_id INTEGER → orders.order_id,
+  amt DECIMAL, reason VARCHAR, created_at TIMESTAMP
+)""",
+    "products": (
+        "products(prod_id INTEGER 主键, name VARCHAR, cat VARCHAR, price DECIMAL)"
+    ),
+    "order_items": """order_items(
+  item_id INTEGER 主键, order_id INTEGER → orders.order_id,
+  prod_id INTEGER → products.prod_id, qty INTEGER, unit_price DECIMAL
+)""",
+    "events": (
+        "events(cust_id INTEGER → customers.cust_id, event_type VARCHAR, ts TIMESTAMP)"
+    ),
+}
 
 ContextPolicy = Literal["full", "selective"]
 TaskKind = Literal["single", "multi"]
@@ -703,6 +738,7 @@ class HarnessEval:
             manifest=self._manifest,
             subjects=self._subjects,
             allow_raw=True,
+            table_docs=TABLE_DOCS,
         )
         builder = None
         if config.context_policy == "selective":

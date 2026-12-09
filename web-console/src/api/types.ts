@@ -82,6 +82,8 @@ export interface SkillInfo {
   description: string;
   when_to_use: string;
   mode: string;
+  references?: string[];
+  body?: string;
 }
 
 export interface MetaInfo {

@@ -3,7 +3,7 @@
 // are held in sessionStorage by the store — never a cookie, so the
 // service side has no CSRF surface to defend.
 
-import type { AskBody, MetaInfo } from "./types";
+import type { AskBody, MetaInfo, SkillInfo } from "./types";
 
 export const apiBase: string = import.meta.env.VITE_API_BASE ?? "";
 
@@ -60,6 +60,18 @@ export async function api<T>(
 
 export async function fetchMeta(credential: Credential): Promise<MetaInfo> {
   return api<MetaInfo>("/api/meta", credential);
+}
+
+export interface SkillListing {
+  skills: SkillInfo[];
+}
+
+export function fetchSkills(credential: Credential): Promise<SkillListing> {
+  return api<SkillListing>("/api/skills", credential);
+}
+
+export function fetchSkill(name: string, credential: Credential): Promise<SkillInfo> {
+  return api<SkillInfo>(`/api/skills/${encodeURIComponent(name)}`, credential);
 }
 
 export function askBodyDefaults(): AskBody {

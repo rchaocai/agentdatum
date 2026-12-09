@@ -22,6 +22,10 @@ const VIEWS = {
     label: "trace 回放",
     load: () => import("@/views/TraceView.vue"),
   },
+  skills: {
+    label: "技能库",
+    load: () => import("@/views/SkillsView.vue"),
+  },
 } as const;
 
 const route = useRoute();

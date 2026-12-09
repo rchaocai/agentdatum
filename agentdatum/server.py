@@ -78,7 +78,6 @@ from agentdatum.state import (
     build_backend,
     request_fingerprint,
 )
-from agentdatum.tools import manifest_table_docs
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_MANIFEST = ROOT / "fixtures" / "semantic" / "ch24.manifest.yaml"
@@ -576,9 +575,6 @@ class Rig:
                 mcp_clients=self.mcp_clients(),
                 principal=binding,
                 subject_name=principal.subject,
-                # 物理目录从同一份契约派生：不带目录时 physical=true
-                # 会回落到内置演示库的常量，报告两套对不上的 schema。
-                table_docs=manifest_table_docs(self.manifest),
             )
         except ProfileError as exc:
             raise HTTPException(
@@ -1143,20 +1139,15 @@ def create_app(config: ServerConfig | None = None, rig: Rig | None = None) -> Fa
         not a hand-written copy of it. A dropdown fed from here cannot
         offer a metric the contract does not carry."""
         authenticated(request)
-        skills: list[dict[str, str]] = []
-        if any("use_skill" in profile.tools for profile in rig.profiles.values()):
-            from agentdatum.skills import load_skills
-
-            root = Path(__file__).resolve().parent / "skills"
-            skills = [
-                {
-                    "name": skill.name,
-                    "description": skill.description,
-                    "when_to_use": skill.when_to_use or "",
-                    "mode": skill.mode,
-                }
-                for skill in load_skills(root)
-            ]
+        skills = [
+            {
+                "name": skill.name,
+                "description": skill.description,
+                "when_to_use": skill.when_to_use or "",
+                "mode": skill.mode,
+            }
+            for skill in skill_library()
+        ]
         return {
             "profiles": sorted(rig.profiles),
             "metrics": [metric.name for metric in rig.manifest.metrics],
@@ -1270,6 +1261,47 @@ def create_app(config: ServerConfig | None = None, rig: Rig | None = None) -> Fa
                 "error": error,
             },
         }
+
+    def skill_library() -> tuple:
+        """The skill library when some profile's face actually names
+        use_skill; otherwise empty — a mechanism view must describe what
+        the assembly can run, not what happens to ship on disk."""
+        if not any("use_skill" in profile.tools for profile in rig.profiles.values()):
+            return ()
+        from agentdatum.skills import load_skills
+
+        return load_skills(Path(__file__).resolve().parent / "skills")
+
+    @app.get("/api/skills")
+    def api_skills(request: Request) -> dict[str, Any]:
+        authenticated(request)
+        return {
+            "skills": [
+                {
+                    "name": skill.name,
+                    "description": skill.description,
+                    "when_to_use": skill.when_to_use or "",
+                    "mode": skill.mode,
+                    "references": list(skill.references),
+                }
+                for skill in skill_library()
+            ]
+        }
+
+    @app.get("/api/skills/{name}")
+    def api_skill_detail(name: str, request: Request) -> dict[str, Any]:
+        authenticated(request)
+        for skill in skill_library():
+            if skill.name == name:
+                return {
+                    "name": skill.name,
+                    "description": skill.description,
+                    "when_to_use": skill.when_to_use or "",
+                    "mode": skill.mode,
+                    "references": list(skill.references),
+                    "body": skill.body,
+                }
+        raise HTTPException(status_code=404, detail=f"未登记的技能 {name!r}")
 
     @app.get("/api/replay")
     def api_replay(session: str, request: Request) -> dict[str, Any]:

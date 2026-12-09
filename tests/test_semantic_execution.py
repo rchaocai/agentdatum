@@ -293,4 +293,11 @@ def test_date_columns_are_bindable_for_string_functions() -> None:
 def test_physical_face_accepts_a_caller_catalog() -> None:
     docs = {"Order": "Order(\n  OrderID INTEGER\n)"}
     assert get_schema(["Order"], True, table_docs=docs) == docs["Order"]
-    assert "orders" in get_schema(["orders"], True)  # built-in catalog still works
+    # 无目录且无契约时如实提示，不再回落任何内置演示目录
+    assert "未装配物理目录" in get_schema(["orders"], True)
+
+    # 绑定了契约时，物理面从契约自身派生，两套面不会漂移
+    from agentdatum.semantic.model import Manifest
+
+    manifest = Manifest(name="c", models=(), relationships=(), metrics=())
+    assert get_schema(["orders"], True, manifest=manifest) == ""
