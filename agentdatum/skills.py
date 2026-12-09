@@ -261,11 +261,14 @@ def make_use_skill_tool(
     files are tier three: named on invoke, appended under their own
     headings, never riding along by default.
 
-    A name the library does not hold, or a reference the skill does
-    not declare, is a ToolRejected — a failing result the model can
-    correct from, listing what does exist. A fork skill without a
-    spawner wired is a caller bug, not a model turn: it raises here,
-    at wiring time.
+    A body is plain procedure text: it names capabilities ("查看表结构"),
+    never one deployment's tool spellings — choosing which face tool
+    fulfils each step is the loop's job, which is what keeps a skill
+    portable across profiles and deployments. A name the library does
+    not hold, or a reference the skill does not declare, is a
+    ToolRejected — a failing result the model can correct from, listing
+    what does exist. A fork skill without a spawner wired is a caller
+    bug, not a model turn: it raises here, at wiring time.
     """
     if any(s.mode == "fork" for s in skills) and spawner is None:
         raise ValueError(
