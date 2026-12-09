@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 
 import { useAsk } from "@/composables/useAsk";
+import { useAuthStore } from "@/stores/auth";
 import { useChatStore } from "@/stores/chat";
 import ApprovalCardInline from "./ApprovalCardInline.vue";
 import ClarifyCardInline from "./ClarifyCardInline.vue";
@@ -12,15 +13,17 @@ import TurnMessage from "./TurnMessage.vue";
 import UserMessage from "./UserMessage.vue";
 
 const chat = useChatStore();
+const auth = useAuthStore();
 const ask = useAsk();
 
 const root = ref<HTMLElement | null>(null);
 const nearBottom = ref(true);
 
-const EXAMPLES = [
-  "按城市给出订单数与序号。",
-  "统计头部用户的分布。",
-];
+// 示例问题从服务端契约的指标生成：契约换库，推荐跟着换，
+// 不再硬编码任何一套演示数据的问法。
+const EXAMPLES = computed(() =>
+  (auth.meta?.metrics ?? []).slice(0, 2).map((m) => `统计一下${m}。`),
+);
 
 // Autoscroll follows the stream only while the reader is already at
 // the bottom — scrolling up to read must not be fought by the page.
@@ -62,7 +65,7 @@ async function pick(option: { label: string; value: string }): Promise<void> {
     <div v-if="!chat.blocks.length && !chat.pendingQuestion" class="empty">
       <h2>agentdatum 数据 Agent</h2>
       <p class="muted">提问开始一次会话；左侧切换历史会话，右侧打开机制视图。</p>
-      <div class="chips">
+      <div v-if="EXAMPLES.length" class="chips">
         <button v-for="example in EXAMPLES" :key="example" class="secondary" @click="chat.composer.draft = example">
           {{ example }}
         </button>
