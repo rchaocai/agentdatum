@@ -187,10 +187,11 @@ function grow(): void {
             :key="skill.name"
             type="button"
             :data-active="i === highlight ? 'yes' : 'no'"
+            :title="`${skill.description}${skill.when_to_use ? `\n适用：${skill.when_to_use}` : ''}`"
             @click="pick(skill)"
           >
             <span class="cmd">/{{ skill.name }}</span>
-            <span class="muted">{{ skill.description }}</span>
+            <span class="desc">{{ skill.description }}</span>
           </button>
         </div>
         <p v-if="expandError" class="bad">{{ expandError }}</p>
@@ -257,22 +258,34 @@ function grow(): void {
   overflow-y: auto;
 }
 .palette button {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   width: 100%;
   text-align: left;
   border: none;
-  background: none;
-  padding: 8px 10px;
+  background: transparent;
+  color: var(--ink);
+  padding: 7px 10px;
   border-radius: 6px;
   cursor: pointer;
   font: inherit;
+  font-size: 13px;
 }
 .palette button[data-active="yes"] {
   background: var(--wash);
 }
 .palette .cmd {
+  color: var(--accent);
   font-weight: 600;
-  margin-right: 8px;
+  flex: none;
+}
+.palette .desc {
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .bad {
   color: var(--bad);
