@@ -14,6 +14,10 @@ const html = computed(() => renderMarkdown(props.text));
 </template>
 
 <style scoped>
+.md {
+  font-size: var(--text-base);
+  line-height: var(--lh-base);
+}
 .md :deep(p) {
   margin: 0 0 8px;
 }
@@ -25,23 +29,46 @@ const html = computed(() => renderMarkdown(props.text));
   margin: 0 0 8px;
   padding-left: 22px;
 }
+.md :deep(a) {
+  color: var(--accent);
+  text-decoration-color: rgba(242, 163, 60, 0.4);
+  text-underline-offset: 2px;
+}
+.md :deep(a:hover) {
+  text-decoration-color: var(--accent);
+}
 .md :deep(code) {
-  font: 12.5px ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
 }
 .md :deep(pre) {
-  background: var(--paper);
+  background: var(--surface-1);
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: var(--r-2);
   padding: 8px 10px;
   overflow: auto;
-  font: 12.5px/1.5 ui-monospace, Menlo, monospace;
+  font: var(--text-sm)/1.55 var(--font-mono);
+}
+.md :deep(pre code) {
+  background: none;
+  padding: 0;
 }
 .md :deep(table) {
   border-collapse: collapse;
+  font-size: var(--text-sm);
 }
 .md :deep(th),
 .md :deep(td) {
   border: 1px solid var(--line);
-  padding: 2px 8px;
+  padding: 3px 9px;
+}
+.md :deep(th) {
+  background: var(--surface-2);
+}
+.md :deep(blockquote) {
+  margin: 0 0 8px;
+  padding: 2px 12px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--ink-2);
 }
 </style>

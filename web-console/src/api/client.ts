@@ -3,7 +3,7 @@
 // are held in sessionStorage by the store — never a cookie, so the
 // service side has no CSRF surface to defend.
 
-import type { AskBody, MetaInfo, SkillInfo } from "./types";
+import type { MetaInfo, SkillInfo } from "./types";
 
 export const apiBase: string = import.meta.env.VITE_API_BASE ?? "";
 
@@ -74,6 +74,9 @@ export function fetchSkill(name: string, credential: Credential): Promise<SkillI
   return api<SkillInfo>(`/api/skills/${encodeURIComponent(name)}`, credential);
 }
 
-export function askBodyDefaults(): AskBody {
-  return { question: "", profile: "analyst", tier: "auto" };
+// /readyz has no auth and reports 503 with a JSON body on purpose —
+// an unready service is a valid answer, not an error.
+export async function fetchReady(): Promise<boolean> {
+  const response = await fetch(apiBase + "/readyz");
+  return response.ok;
 }

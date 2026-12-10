@@ -1,0 +1,83 @@
+/* Design tokens for the agentdatum console — dark control room.
+   The nine legacy names (--ink/--muted/--line/--paper/--wash/
+   --ok/--bad/--warn/--accent) are kept as aliases so components
+   not yet restyled render coherently on the dark ramp. */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg: #14171c;
+  --surface-1: #1a1e25;
+  --surface-2: #20252d;
+  --surface-3: #272d37;
+  --paper: var(--surface-1);
+  --wash: rgba(235, 238, 245, 0.05);
+
+  /* Ink */
+  --ink: #e6e4dd;
+  --ink-2: #aab0ba;
+  --muted: #848b96;
+  --faint: #565c66;
+
+  /* Hairlines */
+  --line: rgba(235, 238, 245, 0.08);
+  --line-strong: rgba(235, 238, 245, 0.16);
+
+  /* Amber accent */
+  --accent: #f2a33c;
+  --accent-strong: #ffb84d;
+  --accent-dim: rgba(242, 163, 60, 0.14);
+  --accent-ink: #1c1508;
+
+  /* Status */
+  --ok: #46b57f;
+  --ok-glow: rgba(70, 181, 127, 0.32);
+  --bad: #e05d5d;
+  --bad-glow: rgba(224, 93, 93, 0.32);
+  --warn: #e3c35c;
+  --warn-glow: rgba(227, 195, 92, 0.26);
+  --info: #7ba3c9;
+
+  /* Typography */
+  --font-sans: -apple-system, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-md: 13.5px;
+  --text-base: 14px;
+  --text-lg: 17px;
+  --lh-tight: 1.45;
+  --lh-base: 1.6;
+
+  /* Spacing */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Radius */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-pill: 999px;
+
+  /* Shadows & glows */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --glow-accent: 0 0 0 1px rgba(242, 163, 60, 0.45),
+    0 0 14px rgba(242, 163, 60, 0.22);
+  --glow-ok: 0 0 8px var(--ok-glow);
+  --glow-bad: 0 0 8px var(--bad-glow);
+  --glow-warn: 0 0 8px var(--warn-glow);
+
+  /* Z-index scale */
+  --z-raised: 10;
+  --z-scrim: 25;
+  --z-rail: 30;
+  --z-popover: 40;
+}

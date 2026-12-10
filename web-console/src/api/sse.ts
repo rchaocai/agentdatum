@@ -32,6 +32,7 @@ export async function streamSSE(
   body: unknown,
   onFrame: (frame: Frame) => void,
   idempotencyKey?: string,
+  signal?: AbortSignal,
 ): Promise<void> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -41,7 +42,10 @@ export async function streamSSE(
   else if (credential.apiKey) headers["X-API-Key"] = credential.apiKey;
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
 
-  await consume(await fetch(path, { method: "POST", headers, body: JSON.stringify(body) }), onFrame);
+  await consume(
+    await fetch(path, { method: "POST", headers, body: JSON.stringify(body), signal }),
+    onFrame,
+  );
 }
 
 // The GET twin for /sessions/{id}/events: same frames, same parser —
@@ -51,11 +55,12 @@ export async function streamSSEGet(
   path: string,
   credential: { apiKey: string; bearer: string },
   onFrame: (frame: Frame) => void,
+  signal?: AbortSignal,
 ): Promise<void> {
   const headers: Record<string, string> = { Accept: "text/event-stream" };
   if (credential.bearer) headers.Authorization = `Bearer ${credential.bearer}`;
   else if (credential.apiKey) headers["X-API-Key"] = credential.apiKey;
-  await consume(await fetch(path, { headers }), onFrame);
+  await consume(await fetch(path, { headers, signal }), onFrame);
 }
 
 async function consume(response: Response, onFrame: (frame: Frame) => void): Promise<void> {

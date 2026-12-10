@@ -18,11 +18,12 @@ src/
 │   ├── chat.ts      # 活动转录：applyFrame → reducer
 │   └── history.ts   # 会话历史（localStorage 只存 id 与标题，上限 50）
 ├── composables/
-│   ├── useAsk.ts    # 帧写入 store 的唯一通道；/ask 与 /approve 共用
-│   ├── useReplay.ts # 会话回放（GET /sessions/{id}/events 以相同的帧序列重建转录）
+│   ├── useAsk.ts    # /ask 与 /approve 两扇门：beginStream 代际守卫 + AbortController + 传输错误恢复
+│   ├── useReplay.ts # 会话回放（GET /sessions/{id}/events，可选 ?follow=true 尾随在跑会话）
 │   └── useTypewriter.ts
-├── components/      # chat/ 下 11 个对话组件 + ResultTables / SheetChart / AuthPanel
-├── views/           # ChatView（/c/:id 深链）/ MechanismDrawer（/m/:view 四个机制视图）
+├── ui/              # 设计令牌 tokens.css + 微图标 / Popover / CopyButton / StatusDot / 共享标签与 echarts 暗色主题
+├── components/      # chat/ 下 11 个对话组件 + mechanism/Workbench + ResultTables / SheetChart / AuthPanel
+├── views/           # ChatView（/c/:id 深链）/ MechanismDrawer（/m/:view 五个机制视图）
 └── router/
 ```
 
@@ -54,9 +55,11 @@ npm run test         # vitest：SSE 解析、帧归约的实时/回放等价、�
 
 ## 设计边界
 
-- 终答的打字机效果（typewriter）只是渲染手法：事件流才是真实增量，终答在 result 帧一次性完整到达，渐进揭示可以点击跳过。
+- 终答的打字机效果（typewriter）只是渲染手法：事件流才是真实增量，终答在 result 帧一次性完整到达，渐进揭示可以点击跳过（选中文本时点击不跳过；`prefers-reduced-motion` 下不动画）。
 - 回放不包含结果表——结果表只在实时 result 帧中携带，回放转录显示说明文字，而不是表现为数据丢失。
 - 会话历史只存 id 与标题；转录内容始终从服务端事件日志重放重建，本地不保存副本。
-- 四个机制视图（编译 / dry-plan / 契约与真值 / trace 回放）只读，不改变会话状态；其渲染文本与 CLI 直接调用输出逐字一致（由 Python 侧 `tests/test_console_contract.py` 锁定）。
+- 五个机制视图（编译 / dry-plan / 契约与真值 / trace 回放 / 技能库）只读，不改变会话状态；其渲染文本与 CLI 直接调用输出逐字一致（由 Python 侧 `tests/test_console_contract.py` 锁定）。
 - 单个 turn 内原始事件的折叠上限为 200 条——进度视图不是审计视图，审计依赖 trace 回放与事件日志本身。
+- 流的归属：同一时刻至多一个流写入转录 store。每扇门（提问 / 审批 / 回放）经 `beginStream` 取代上一条流并凭代际号丢弃迟到帧；「停止」只断开接收——服务端执行继续写入事件日志，横幅可一键 `follow=true` 重新跟随。断开期间禁止追加提问（防 `session_busy` 与日志交错），审批不受限（挂起的运行本就在等待票据）。
+- 视觉：暗色控制室主题（`ui/tokens.css` 设计令牌，九个旧令牌名保留为别名）；字体仅捆绑同源的 IBM Plex Mono（等宽用于 SQL / ID / 数字），中文正文保持系统 CJK 栈，无任何外部请求。
 - 前端验收：`npm test` / `npm run build`；后端验收：`uv run pytest`。两侧互不依赖。

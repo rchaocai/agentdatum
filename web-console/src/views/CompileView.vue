@@ -3,6 +3,8 @@ import { computed, ref } from "vue";
 
 import { api, ApiError } from "@/api/client";
 import { useAuthStore } from "@/stores/auth";
+import CopyButton from "@/ui/CopyButton.vue";
+import Workbench from "@/components/mechanism/Workbench.vue";
 
 const auth = useAuthStore();
 const metric = ref("贷款笔数");
@@ -11,6 +13,7 @@ const filters = ref("");
 const planText = ref("");
 const sqlText = ref("");
 const dialects = ref<string[]>([]);
+const busy = ref(false);
 const error = ref("");
 
 // 契约登记的全部指标做成可选下拉；当前值不在列表里时（如本地契约
@@ -31,6 +34,8 @@ interface CompileResponse {
 }
 
 async function compile(): Promise<void> {
+  if (busy.value) return;
+  busy.value = true;
   error.value = "";
   planText.value = "";
   sqlText.value = "";
@@ -55,66 +60,64 @@ async function compile(): Promise<void> {
         .join("\n\n");
   } catch (exc) {
     error.value = exc instanceof ApiError ? exc.message : String(exc);
+  } finally {
+    busy.value = false;
   }
 }
 </script>
 
 <template>
-  <div class="row">
-    <label class="grow">
-      指标
-      <select v-model="metric">
-        <option v-for="name in metricOptions" :key="name" :value="name">
-          {{ name }}
-        </option>
-      </select>
-    </label>
-    <label class="grow">
-      维度（逗号分隔，模型.列）
-      <input v-model="dimensions" />
-    </label>
-    <label class="grow">
-      过滤（逗号分隔）
-      <input v-model="filters" placeholder="loan.status IN ('C','D')" />
-    </label>
-    <button @click="compile">编译</button>
-  </div>
-  <p v-if="error" class="bad">{{ error }}</p>
-  <p v-else-if="dialects.length" class="muted">
-    方言：{{ dialects.join("、") }}
-  </p>
-  <div class="two-col">
-    <section>
-      <h3>逻辑计划</h3>
-      <pre class="out">{{ planText || "（未编译）" }}</pre>
-    </section>
-    <section>
-      <h3>规范 SQL 与方言</h3>
-      <pre class="out">{{ sqlText || "（未编译）" }}</pre>
-    </section>
-  </div>
+  <Workbench
+    title="语义编译"
+    hint="把指标 / 维度 / 过滤编译为逻辑计划与规范 SQL"
+    :busy="busy"
+    :error="error"
+  >
+    <div class="field-row">
+      <label class="field-grow">
+        指标
+        <select v-model="metric">
+          <option v-for="name in metricOptions" :key="name" :value="name">
+            {{ name }}
+          </option>
+        </select>
+      </label>
+      <label class="field-grow">
+        维度（逗号分隔，模型.列）
+        <input v-model="dimensions" />
+      </label>
+      <label class="field-grow">
+        过滤（逗号分隔）
+        <input v-model="filters" placeholder="loan.status IN ('C','D')" />
+      </label>
+      <button class="primary" :disabled="busy" @click="compile">编译</button>
+    </div>
+    <template #outputs>
+      <p v-if="dialects.length && !error" class="muted dialects">
+        方言：{{ dialects.join("、") }}
+      </p>
+      <div class="grid-2">
+        <section>
+          <div class="panel-head">
+            <h3>逻辑计划</h3>
+            <CopyButton v-if="planText" :text="planText" label="复制逻辑计划" />
+          </div>
+          <pre class="out">{{ planText || "（未编译）" }}</pre>
+        </section>
+        <section>
+          <div class="panel-head">
+            <h3>规范 SQL 与方言</h3>
+            <CopyButton v-if="sqlText" :text="sqlText" label="复制 SQL" />
+          </div>
+          <pre class="out">{{ sqlText || "（未编译）" }}</pre>
+        </section>
+      </div>
+    </template>
+  </Workbench>
 </template>
 
 <style scoped>
-.row {
-  display: flex;
-  gap: 12px;
-  align-items: end;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.grow {
-  flex: 1;
-}
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 13px;
-}
-.two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
+.dialects {
+  margin: 0 0 10px;
 }
 </style>

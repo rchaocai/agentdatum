@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import ChatTranscript from "@/components/chat/ChatTranscript.vue";
 import Composer from "@/components/chat/Composer.vue";
 import SessionRail from "@/components/chat/SessionRail.vue";
+import Icon from "@/ui/Icon.vue";
 import { useAsk } from "@/composables/useAsk";
 import { useReplay } from "@/composables/useReplay";
 import { useChatStore } from "@/stores/chat";
@@ -15,10 +16,16 @@ const chat = useChatStore();
 const ask = useAsk();
 const replay = useReplay();
 const railOpen = ref(false); // mobile only — the rail is a drawer under 720px
+const composerEl = ref<InstanceType<typeof Composer> | null>(null);
+
+function focusComposer(): void {
+  void composerEl.value?.focus();
+}
 
 onMounted(() => {
   const id = route.params.id;
   if (typeof id === "string" && id) void replay.open(id);
+  focusComposer();
 });
 
 watch(
@@ -62,32 +69,35 @@ async function openSession(sessionId: string): Promise<void> {
 
 function fresh(): void {
   railOpen.value = false;
-  chat.reset(null);
+  // abandon() aborts the in-flight stream and bumps the generation so
+  // its late abort-detach cannot land on the fresh empty pane.
+  chat.abandon();
   void router.push({ name: "chat" });
+  focusComposer();
 }
 </script>
 
 <template>
   <div class="chat">
-    <button class="rail-toggle" aria-label="会话列表" @click="railOpen = !railOpen">☰</button>
+    <button class="rail-toggle" aria-label="会话列表" @click="railOpen = !railOpen">
+      <Icon name="panel-left" :size="16" />
+    </button>
     <aside v-if="railOpen" class="scrim" @click="railOpen = false" />
-    <SessionRail
-      :class="{ open: railOpen }"
-      @open="openSession"
-      @fresh="fresh"
-    />
+    <div class="rail-slot" :class="{ open: railOpen }">
+      <SessionRail @open="openSession" @fresh="fresh" />
+    </div>
     <div class="main">
-      <ChatTranscript />
-      <Composer @send="send" />
+      <ChatTranscript @example="(text: string) => { chat.composer.draft = text; focusComposer(); }" />
+      <Composer ref="composerEl" @send="send" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .chat {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  height: calc(100vh - 53px);
-  background: var(--wash);
   position: relative;
 }
 .main {
@@ -96,6 +106,9 @@ function fresh(): void {
   flex-direction: column;
   min-width: 0;
 }
+.rail-slot {
+  display: contents;
+}
 .rail-toggle {
   display: none;
 }
@@ -103,21 +116,23 @@ function fresh(): void {
   display: none;
 }
 @media (max-width: 720px) {
-  .rail {
-    position: absolute;
-    z-index: 30;
-    height: 100%;
-    transform: translateX(-100%);
-    transition: transform 0.15s ease;
-  }
-  .rail.open {
-    transform: translateX(0);
-    box-shadow: 4px 0 16px rgba(0, 0, 0, 0.12);
-  }
-  .rail-toggle {
+  .rail-slot {
     display: block;
     position: absolute;
-    z-index: 20;
+    inset: 0 auto 0 0;
+    width: 232px;
+    z-index: var(--z-rail);
+    transform: translateX(-100%);
+    transition: transform 0.18s ease;
+  }
+  .rail-slot.open {
+    transform: translateX(0);
+    box-shadow: var(--shadow-2);
+  }
+  .rail-toggle {
+    display: inline-flex;
+    position: absolute;
+    z-index: var(--z-raised);
     top: 8px;
     left: 8px;
     padding: 4px 10px;
@@ -126,8 +141,8 @@ function fresh(): void {
     display: block;
     position: absolute;
     inset: 0;
-    z-index: 25;
-    background: rgba(0, 0, 0, 0.2);
+    z-index: var(--z-scrim);
+    background: rgba(0, 0, 0, 0.45);
   }
 }
 </style>

@@ -15,6 +15,12 @@ import { useHistoryStore } from "./history";
 // session's whole log from offset 0 (the follow-up path included), so
 // the re-derived history is not a re-render — it is the same reduction
 // the replay endpoint would produce.
+//
+// Stream ownership: at most one stream may feed the store. Every door
+// calls `beginStream()`, which aborts the previous stream and returns
+// a generation token; frames from a stale generation are dropped by
+// `accepts(gen)`. "Stop" aborts without bumping the generation, so the
+// aborted door itself can settle into the detached state.
 export const useChatStore = defineStore("chat", () => {
   const blocks = ref<Blocks>([]);
   const sessionId = ref<string | null>(null);
@@ -31,11 +37,20 @@ export const useChatStore = defineStore("chat", () => {
   const composer = ref({
     profile: "analyst",
     tier: "auto" as "auto" | "weak" | "strong",
-    context: "600k" as "100k" | "300k" | "600k",
+    context: "600k" as string,
     plan: "auto" as "auto" | "plan" | "single",
     idempotent: false,
     draft: "",
   });
+  // Replay in flight: the transcript pane shows a skeleton instead of
+  // flashing the empty state while the log re-derives.
+  const loading = ref(false);
+  // Detached = the reader walked away while the server keeps running.
+  // `streaming` is false, but the session is not safe to append to.
+  const detached = ref(false);
+  // The stop code of the last finished turn, if any — a replay that
+  // ends without one means the session never finished.
+  const lastStop = ref<string | null>(null);
 
   const echoSettled = computed(() =>
     blocks.value.some(
@@ -45,11 +60,51 @@ export const useChatStore = defineStore("chat", () => {
     ),
   );
 
+  const streamGen = ref(0);
+  let activeController: AbortController | null = null;
+
+  function beginStream(): { gen: number; signal: AbortSignal } {
+    activeController?.abort();
+    activeController = new AbortController();
+    streamGen.value += 1;
+    detached.value = false;
+    return { gen: streamGen.value, signal: activeController.signal };
+  }
+
+  function accepts(gen: number): boolean {
+    return gen === streamGen.value;
+  }
+
+  // Abort the in-flight stream without starting a new one: the door
+  // that called beginStream sees signal.aborted and detaches.
+  function stopStream(): void {
+    activeController?.abort();
+  }
+
+  // Invalidate everything in flight and wipe the pane — the "new
+  // chat" door. Unlike stopStream this bumps the generation, so the
+  // abandoned stream's late abort-detach cannot land on the fresh
+  // empty state.
+  function abandon(): void {
+    activeController?.abort();
+    activeController = null;
+    streamGen.value += 1;
+    reset(null);
+  }
+
+  function detach(): void {
+    streaming.value = false;
+    detached.value = true;
+  }
+
   function reset(id: string | null): void {
     blocks.value = [];
     sessionId.value = id;
     route.value = null;
     streaming.value = false;
+    detached.value = false;
+    loading.value = false;
+    lastStop.value = null;
   }
 
   function applyFrame(frame: Frame): void {
@@ -79,8 +134,10 @@ export const useChatStore = defineStore("chat", () => {
     }
     if (frame.type === "result") {
       streaming.value = false;
+      detached.value = false;
       pendingQuestion.value = "";
       lastSent.value = "";
+      lastStop.value = frame.stopped;
       if (frame.session_id) {
         useHistoryStore().upsert(frame.session_id, frame.question, frame.stopped);
       }
@@ -89,6 +146,7 @@ export const useChatStore = defineStore("chat", () => {
       streaming.value = false;
       pendingQuestion.value = "";
       lastSent.value = "";
+      if (frame.type === "end") lastStop.value = frame.stopped;
     }
   }
 
@@ -98,7 +156,7 @@ export const useChatStore = defineStore("chat", () => {
   }
 
   // The stream ended — by result frame, by error, or by a dropped
-  // connection the finally in useAsk catches. Whatever the reducer
+  // connection the catch in useAsk catches. Whatever the reducer
   // kept stays on screen; only the progress states settle.
   function settle(): void {
     streaming.value = false;
@@ -113,9 +171,17 @@ export const useChatStore = defineStore("chat", () => {
     pendingQuestion,
     echoSettled,
     composer,
+    loading,
+    detached,
+    lastStop,
     reset,
     applyFrame,
     ask,
     settle,
+    beginStream,
+    accepts,
+    stopStream,
+    abandon,
+    detach,
   };
 });

@@ -66,6 +66,9 @@ export interface BudgetPreset {
   wall_clock_s: number;
 }
 
+// context names come from the deployment's own budget presets
+// (meta.contexts keys); the backend treats unknown names as no-ops,
+// so the type is a plain string, not a fixed union.
 export interface AskBody {
   question: string;
   profile: string;
@@ -73,7 +76,7 @@ export interface AskBody {
   session_id?: string;
   answer?: string;
   qid?: string;
-  context?: "100k" | "300k" | "600k";
+  context?: string;
   plan?: "auto" | "plan" | "single";
 }
 

@@ -1,17 +1,8 @@
-/* One stylesheet for the console. System fonts, no webfont, no
-   framework: the console's dependencies end at its own origin. */
-
-:root {
-  --ink: #1a1f28;
-  --muted: #6b7280;
-  --line: #d7dbe2;
-  --paper: #ffffff;
-  --wash: #f5f6f8;
-  --ok: #1a7f4b;
-  --bad: #b3261e;
-  --warn: #9a6700;
-  --accent: #2447a0;
-}
+/* One stylesheet for the console. Fonts are bundled and served from
+   this origin; the console's dependencies end at its own origin.
+   Element selectors are restricted to form controls and output
+   panels — no header/footer/heading rules that would leak into
+   component internals. */
 
 * {
   box-sizing: border-box;
@@ -20,99 +11,150 @@
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--wash);
-  font: 15px/1.55 -apple-system, "PingFang SC", "Hiragino Sans GB",
-    "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  font: var(--text-base)/var(--lh-base) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 10px 20px;
-  height: 53px;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+::selection {
+  background: var(--accent-dim);
 }
 
-h1 {
-  font-size: 18px;
-  margin: 0;
-  white-space: nowrap;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-h1 span {
-  font-size: 13px;
-  color: var(--muted);
-  font-weight: normal;
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-3) transparent;
 }
 
-main {
-  padding: 18px 20px;
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-footer {
-  padding: 14px 20px 26px;
-  color: var(--muted);
-  font-size: 12.5px;
+::-webkit-scrollbar-thumb {
+  background: var(--surface-3);
+  border-radius: var(--r-pill);
 }
 
-h3 {
-  font-size: 14px;
-  margin: 14px 0 6px;
-  color: var(--muted);
+::-webkit-scrollbar-track {
+  background: transparent;
 }
+
+/* Form controls: the one element-selector surface every SFC relies
+   on. Scoped component rules out-specify these where they diverge. */
 
 input,
 select,
-textarea,
-button {
+textarea {
   font: inherit;
-  padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  background: var(--paper);
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  padding: 6px 9px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--faint);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+select {
+  appearance: none;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23848b96' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
 }
 
 button {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--paper);
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-2);
+  background: var(--surface-2);
+  color: var(--ink);
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 button.secondary {
-  background: var(--paper);
-  color: var(--accent);
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+button.secondary:hover:not(:disabled) {
+  color: var(--ink);
+  border-color: var(--accent);
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.45;
   cursor: default;
 }
 
-pre.out,
-pre.answer {
-  background: var(--paper);
+/* Output panels: the CLI-verbatim render surface. Content inside is
+   byte-locked by tests — only the chrome may change. */
+
+pre.out {
+  background: var(--surface-1);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  padding: 10px;
+  border-radius: var(--r-2);
+  padding: 10px 12px;
+  margin: 0;
   overflow: auto;
-  font: 12.5px/1.5 ui-monospace, Menlo, monospace;
+  font: var(--text-sm)/1.55 var(--font-mono);
   white-space: pre-wrap;
+  word-break: break-word;
   max-height: 460px;
 }
 
 code {
-  background: var(--paper);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  background: var(--surface-2);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: var(--r-1);
 }
+
+/* Utilities */
 
 .muted {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: var(--text-sm);
 }
 
 .ok {
@@ -121,4 +163,61 @@ code {
 
 .bad {
   color: var(--bad);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Mechanism workbench form utilities — shared by the five read-only
+   views so their spacing rules live in one place. */
+
+.field-row {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.field-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--text-md);
+  color: var(--ink-2);
+}
+
+.field-grow {
+  flex: 1;
+  min-width: 150px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 720px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
