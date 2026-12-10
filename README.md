@@ -6,6 +6,8 @@
 
 ## 控制台效果
 
+在线演示：[https://agentdatum.netlify.app](https://agentdatum.netlify.app)（免费托管、稳定性有限；访问异常以 GitHub 仓库为准）
+
 新版控制台采用暗色控制室界面：中文提问后面板展示执行轨迹、生成的 SQL、结果表与图表；复杂问题会拆解为可跟踪的多步计划；机制视图只读呈现语义编译、契约真值、Dry-Plan 与技能库。
 
 **对话、SQL、结果表与图表**
