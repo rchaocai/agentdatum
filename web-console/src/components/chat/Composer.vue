@@ -234,64 +234,6 @@ function grow(): void {
           @keydown="onKey"
           @input="grow"
         />
-        <div class="under">
-          <Popover v-model:open="settingsOpen" align="left" dir="up" :width="300">
-            <template #trigger="{ open, toggle }">
-              <button
-                class="gear"
-                type="button"
-                :data-open="open ? 'yes' : 'no'"
-                title="提问设置"
-                @click="toggle"
-              >
-                <Icon name="gear" :size="13" />
-                <span>{{ chat.composer.profile }} · {{ contextLabel(chat.composer.context) }}</span>
-                <span v-if="chat.composer.plan !== 'auto'" class="gear-plan">
-                  {{ PLAN_LABELS[chat.composer.plan] }}
-                </span>
-              </button>
-            </template>
-            <div class="settings">
-              <label>形态</label>
-              <select v-model="chat.composer.profile" aria-label="形态">
-                <option v-for="name in profiles" :key="name" :value="name">{{ name }}</option>
-              </select>
-              <label>档位</label>
-              <select v-model="chat.composer.tier" aria-label="档位">
-                <option value="auto">自动</option>
-                <option value="weak" :title="tierTitles?.weak">
-                  weak<template v-if="tierTitles?.weak"> · {{ tierTitles.weak }}</template>
-                </option>
-                <option value="strong" :title="tierTitles?.strong">
-                  strong<template v-if="tierTitles?.strong"> · {{ tierTitles.strong }}</template>
-                </option>
-              </select>
-              <label>上下文预算</label>
-              <select v-model="chat.composer.context" aria-label="预算">
-                <option v-for="(preset, name) in contexts" :key="name" :value="name">
-                  {{ contextLabel(name) }}
-                </option>
-              </select>
-              <label>规划</label>
-              <select
-                v-model="chat.composer.plan"
-                aria-label="规划"
-                :disabled="!planEnabled"
-                :title="planEnabled ? undefined : '当前装配未启用规划机制'"
-              >
-                <option v-for="p in plans" :key="p" :value="p">{{ PLAN_LABELS[p] ?? p }}</option>
-              </select>
-              <label class="check">
-                <input v-model="chat.composer.idempotent" type="checkbox" />
-                幂等键
-              </label>
-              <p class="muted idem-note">
-                开启后每次发送生成唯一键；网络重试同一键不会重复执行提问。
-              </p>
-            </div>
-          </Popover>
-          <span class="hint">Enter 发送 · Shift+Enter 换行 · / 技能</span>
-        </div>
       </div>
       <button
         v-if="busy"
@@ -305,6 +247,64 @@ function grow(): void {
       <button v-else class="primary send" type="button" :disabled="!canSend" @click="send()">
         <Icon name="send" :size="13" /> 发送
       </button>
+    </div>
+    <div class="under">
+      <Popover v-model:open="settingsOpen" align="left" dir="up" :width="300">
+        <template #trigger="{ open, toggle }">
+          <button
+            class="gear"
+            type="button"
+            :data-open="open ? 'yes' : 'no'"
+            title="提问设置"
+            @click="toggle"
+          >
+            <Icon name="gear" :size="13" />
+            <span>{{ chat.composer.profile }} · {{ contextLabel(chat.composer.context) }}</span>
+            <span v-if="chat.composer.plan !== 'auto'" class="gear-plan">
+              {{ PLAN_LABELS[chat.composer.plan] }}
+            </span>
+          </button>
+        </template>
+        <div class="settings">
+          <label>形态</label>
+          <select v-model="chat.composer.profile" aria-label="形态">
+            <option v-for="name in profiles" :key="name" :value="name">{{ name }}</option>
+          </select>
+          <label>档位</label>
+          <select v-model="chat.composer.tier" aria-label="档位">
+            <option value="auto">自动</option>
+            <option value="weak" :title="tierTitles?.weak">
+              weak<template v-if="tierTitles?.weak"> · {{ tierTitles.weak }}</template>
+            </option>
+            <option value="strong" :title="tierTitles?.strong">
+              strong<template v-if="tierTitles?.strong"> · {{ tierTitles.strong }}</template>
+            </option>
+          </select>
+          <label>上下文预算</label>
+          <select v-model="chat.composer.context" aria-label="预算">
+            <option v-for="(preset, name) in contexts" :key="name" :value="name">
+              {{ contextLabel(name) }}
+            </option>
+          </select>
+          <label>规划</label>
+          <select
+            v-model="chat.composer.plan"
+            aria-label="规划"
+            :disabled="!planEnabled"
+            :title="planEnabled ? undefined : '当前装配未启用规划机制'"
+          >
+            <option v-for="p in plans" :key="p" :value="p">{{ PLAN_LABELS[p] ?? p }}</option>
+          </select>
+          <label class="check">
+            <input v-model="chat.composer.idempotent" type="checkbox" />
+            幂等键
+          </label>
+          <p class="muted idem-note">
+            开启后每次发送生成唯一键；网络重试同一键不会重复执行提问。
+          </p>
+        </div>
+      </Popover>
+      <span class="hint">Enter 发送 · Shift+Enter 换行 · / 技能</span>
     </div>
   </footer>
 </template>
